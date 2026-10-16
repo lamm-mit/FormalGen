@@ -1,0 +1,6 @@
+{
+  "parent": "lce_rotor",
+  "replace": [
+    "rotor_angle_readout"
+  ]
+}

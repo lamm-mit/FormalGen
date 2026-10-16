@@ -1,0 +1,48 @@
+{
+  "parent": "pnipam_bilayer",
+  "substitute": [
+    "longitudinal_free_strains"
+  ],
+  "changes": {
+    "objects": [
+      "LongitudinalFreeStrainPair",
+      "LocalElasticPolynomialData",
+      "SectionEnergyAndResultants",
+      "UnloadedSectionState",
+      "EffectiveBilayerCurvature",
+      "ClampedBeamPolynomial",
+      "EndTangentDeflection"
+    ],
+    "maps": [],
+    "params": [],
+    "conditions": [
+      "Q_A > 0",
+      "chi > 0",
+      "c_Q > 0",
+      "k_Q > 0",
+      "T_r > 0",
+      "T_NI > T_r",
+      "T_max > T_NI",
+      "N_strip == 4",
+      "s >= 0",
+      "s <= 1",
+      "s*(s-1) == 0",
+      "(1+2*chi*Q_A)*(1+19*a_h)**2 < 1"
+    ]
+  },
+  "donor": {
+    "parent": "lce_rotor",
+    "maps": [
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span"
+    ],
+    "context": {
+      "ctx_T": "K",
+      "ctx_delta_T": "K",
+      "ctx_d_total": "m",
+      "ctx_r_h": "1",
+      "ctx_r_E": "1"
+    }
+  }
+}

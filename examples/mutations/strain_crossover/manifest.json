@@ -1,0 +1,14 @@
+{
+  "id": "df5d9d83733f66dacf351e060a785816bdaa90bc9dabc9a0093edf5f2b37bad6",
+  "kind": "verified_mutation",
+  "discovery_accepted": false,
+  "mathematical_status": "accepted",
+  "files": {
+    "behavior.lean": "48b388e968a730f3462b88b0901223528e093dccc69d3490e2cbd0f7cfe75939",
+    "claim.json": "f2899f48f2c8e62ee43205b6eca84e49fa85d7df10aa2ed6c6665d0361a2f08e",
+    "composition.lean": "2e659f54b5882822ffc4d2e7e6cfa48a5e8310c50bf035575dd97d402227b6a4",
+    "diagram.png": "81c8a64642ec8d662aa2797f3fe0ae03e4af2999a6a602e0a43914b9c36d99ac",
+    "edit.json": "ccfd1b4c19519d32825dc49d0122128b0184aed1cf3fde0599423d378925abf3",
+    "provenance.json": "8d7e8b0937c31c5c5b2a1cbca2801d0a1f3d6c7e0b9a06dfa300059deff460fb"
+  }
+}

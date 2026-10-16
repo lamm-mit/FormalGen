@@ -1,0 +1,3309 @@
+{
+  "candidate": {
+    "objects": [
+      {
+        "name": "BathTemperature",
+        "scale": "S_BATH",
+        "fields": {
+          "T": "K"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19"
+        ]
+      },
+      {
+        "name": "ConditionedNominalBilayer",
+        "scale": "S_BATH x S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0"
+        ]
+      },
+      {
+        "name": "PreparedReferenceProduct",
+        "scale": "Conditioned monodomain alignment and initial attachment geometry",
+        "fields": {
+          "T": "K",
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "T": [
+            293.15,
+            373.15
+          ],
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ]
+        },
+        "conditions": [
+          "T >= T_r",
+          "T <= T_max",
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "T == ctx_T"
+        ]
+      },
+      {
+        "name": "OrientationalOrderProduct",
+        "scale": "Current and reference mesogen-order ports with programmed geometric memory",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "Q == Q_A*exp(-c_Q*exp(k_Q*(ctx_T-T_NI)))",
+          "Q_ref == Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))"
+        ]
+      },
+      {
+        "name": "LongitudinalMaterialProduct",
+        "scale": "Effective longitudinal chain anisotropy",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "Q == Q_A*exp(-c_Q*exp(k_Q*(ctx_T-T_NI)))",
+          "Q_ref == Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))"
+        ]
+      },
+      {
+        "name": "NaturalSpanProduct",
+        "scale": "Assembly-referenced natural contraction and strip length",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "Q == Q_A*exp(-c_Q*exp(k_Q*(ctx_T-T_NI)))",
+          "Q_ref == Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))"
+        ]
+      },
+      {
+        "name": "LongitudinalFreeStrainPair",
+        "scale": "S_LAYER",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0"
+        ]
+      },
+      {
+        "name": "LocalElasticPolynomialData",
+        "scale": "S_LAYER",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "sigma_shift_l": "Pa",
+          "sigma_shift_h": "Pa",
+          "psi_const_l": "Pa",
+          "psi_const_h": "Pa"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "sigma_shift_l": [
+            0,
+            "inf"
+          ],
+          "sigma_shift_h": [
+            0,
+            "inf"
+          ],
+          "psi_const_l": [
+            0,
+            "inf"
+          ],
+          "psi_const_h": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "sigma_shift_l == -E_l*eps_l",
+          "sigma_shift_h == -E_h*eps_h",
+          "2*psi_const_l == E_l*eps_l**2",
+          "2*psi_const_h == E_h*eps_h**2"
+        ]
+      },
+      {
+        "name": "SectionEnergyAndResultants",
+        "scale": "S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "A_s": "N",
+          "B_s": "N*m",
+          "D_s": "N*m**2",
+          "N_star": "N",
+          "M_star": "N*m",
+          "Delta_s": "N**2*m**2",
+          "U_star": "N"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "A_s": [
+            0,
+            "inf"
+          ],
+          "B_s": [
+            "-inf",
+            "inf"
+          ],
+          "D_s": [
+            0,
+            "inf"
+          ],
+          "N_star": [
+            "-inf",
+            "inf"
+          ],
+          "M_star": [
+            "-inf",
+            "inf"
+          ],
+          "Delta_s": [
+            0,
+            "inf"
+          ],
+          "U_star": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "A_s == b*(E_l*h_l + E_h*h_h)",
+          "A_s > 0",
+          "2*B_s == b*(E_h*h_h**2 - E_l*h_l**2)",
+          "3*D_s == b*(E_h*h_h**3 + E_l*h_l**3)",
+          "D_s > 0",
+          "N_star == b*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "2*M_star == b*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "Delta_s == A_s*D_s - B_s**2",
+          "Delta_s > 0",
+          "2*U_star == b*(E_l*h_l*eps_l**2 + E_h*h_h*eps_h**2)"
+        ]
+      },
+      {
+        "name": "UnloadedSectionState",
+        "scale": "S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "A_s": "N",
+          "B_s": "N*m",
+          "D_s": "N*m**2",
+          "N_star": "N",
+          "M_star": "N*m",
+          "Delta_s": "N**2*m**2",
+          "U_star": "N",
+          "eps_axis": "1",
+          "kappa": "1/m",
+          "N_force": "N",
+          "M_moment": "N*m",
+          "V_shear": "N"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "A_s": [
+            0,
+            "inf"
+          ],
+          "B_s": [
+            "-inf",
+            "inf"
+          ],
+          "D_s": [
+            0,
+            "inf"
+          ],
+          "N_star": [
+            "-inf",
+            "inf"
+          ],
+          "M_star": [
+            "-inf",
+            "inf"
+          ],
+          "Delta_s": [
+            0,
+            "inf"
+          ],
+          "U_star": [
+            0,
+            "inf"
+          ],
+          "eps_axis": [
+            "-inf",
+            "inf"
+          ],
+          "kappa": [
+            "-inf",
+            "inf"
+          ],
+          "N_force": [
+            0,
+            0
+          ],
+          "M_moment": [
+            0,
+            0
+          ],
+          "V_shear": [
+            0,
+            0
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "A_s == b*(E_l*h_l + E_h*h_h)",
+          "A_s > 0",
+          "2*B_s == b*(E_h*h_h**2 - E_l*h_l**2)",
+          "3*D_s == b*(E_h*h_h**3 + E_l*h_l**3)",
+          "D_s > 0",
+          "N_star == b*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "2*M_star == b*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "Delta_s == A_s*D_s - B_s**2",
+          "Delta_s > 0",
+          "2*U_star == b*(E_l*h_l*eps_l**2 + E_h*h_h*eps_h**2)",
+          "Delta_s*eps_axis == D_s*N_star - B_s*M_star",
+          "Delta_s*kappa == B_s*N_star - A_s*M_star",
+          "N_force == A_s*eps_axis - B_s*kappa - N_star",
+          "M_moment == B_s*eps_axis - D_s*kappa - M_star",
+          "N_force == 0",
+          "M_moment == 0",
+          "V_shear == 0"
+        ]
+      },
+      {
+        "name": "EffectiveBilayerCurvature",
+        "scale": "S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "eps_axis": "1",
+          "kappa": "1/m",
+          "delta_eps": "1",
+          "F_timo": "1"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "eps_axis": [
+            "-inf",
+            "inf"
+          ],
+          "kappa": [
+            "-inf",
+            "inf"
+          ],
+          "delta_eps": [
+            "-inf",
+            "inf"
+          ],
+          "F_timo": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "2*(E_l*h_l + E_h*h_h)*eps_axis - (E_h*h_h**2 - E_l*h_l**2)*kappa == 2*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "3*(E_h*h_h**2 - E_l*h_l**2)*eps_axis - 2*(E_h*h_h**3 + E_l*h_l**3)*kappa == 3*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "delta_eps == eps_l - eps_h",
+          "F_timo > 0",
+          "F_timo*(3*(1 + r_h)**2*r_h*r_E + (1 + r_h*r_E)*(r_h**3*r_E + 1)) == 6*(1 + r_h)**2*r_h*r_E",
+          "d_total*kappa == F_timo*delta_eps"
+        ]
+      },
+      {
+        "name": "ClampedBeamPolynomial",
+        "scale": "S_BEAM",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "eps_axis": "1",
+          "kappa": "1/m",
+          "delta_eps": "1",
+          "F_timo": "1",
+          "w_quad": "1/m"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "eps_axis": [
+            "-inf",
+            "inf"
+          ],
+          "kappa": [
+            "-inf",
+            "inf"
+          ],
+          "delta_eps": [
+            "-inf",
+            "inf"
+          ],
+          "F_timo": [
+            0,
+            "inf"
+          ],
+          "w_quad": [
+            "-inf",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "2*(E_l*h_l + E_h*h_h)*eps_axis - (E_h*h_h**2 - E_l*h_l**2)*kappa == 2*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "3*(E_h*h_h**2 - E_l*h_l**2)*eps_axis - 2*(E_h*h_h**3 + E_l*h_l**3)*kappa == 3*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "delta_eps == eps_l - eps_h",
+          "F_timo > 0",
+          "F_timo*(3*(1 + r_h)**2*r_h*r_E + (1 + r_h*r_E)*(r_h**3*r_E + 1)) == 6*(1 + r_h)**2*r_h*r_E",
+          "d_total*kappa == F_timo*delta_eps",
+          "2*w_quad == kappa"
+        ]
+      },
+      {
+        "name": "EndTangentDeflection",
+        "scale": "S_BEAM",
+        "fields": {
+          "theta_end": "rad"
+        },
+        "bounds": {
+          "theta_end": [
+            "-inf",
+            "inf"
+          ]
+        },
+        "conditions": []
+      }
+    ],
+    "params": {
+      "T_ref": {
+        "unit": "K",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "ell": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "h_l": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "h_h": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "b": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "E_l": {
+        "unit": "Pa",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "E_h": {
+        "unit": "Pa",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "a_l": {
+        "unit": "1/K",
+        "bounds": [
+          "-inf",
+          0
+        ]
+      },
+      "a_h": {
+        "unit": "1/K",
+        "bounds": [
+          "-inf",
+          0
+        ]
+      },
+      "Q_A": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "chi": {
+        "unit": "1",
+        "bounds": [
+          1.17,
+          1.17
+        ]
+      },
+      "c_Q": {
+        "unit": "1",
+        "bounds": [
+          0.703,
+          0.703
+        ]
+      },
+      "k_Q": {
+        "unit": "1/K",
+        "bounds": [
+          0.051,
+          0.051
+        ]
+      },
+      "T_NI": {
+        "unit": "K",
+        "bounds": [
+          338.05,
+          338.05
+        ]
+      },
+      "T_r": {
+        "unit": "K",
+        "bounds": [
+          293.15,
+          293.15
+        ]
+      },
+      "T_max": {
+        "unit": "K",
+        "bounds": [
+          373.15,
+          373.15
+        ]
+      },
+      "N_strip": {
+        "unit": "1",
+        "bounds": [
+          4,
+          4
+        ]
+      },
+      "s": {
+        "unit": "1",
+        "bounds": [
+          0,
+          1
+        ]
+      }
+    },
+    "conditions": [
+      "T_ref > 0",
+      "100*T_ref == 29415",
+      "ell > 0",
+      "1000000*ell == 40",
+      "h_l > 0",
+      "10000000*h_l == 55",
+      "h_h > 0",
+      "10000000*h_h == 55",
+      "h_l == h_h",
+      "b > 0",
+      "1000000*b == 12",
+      "E_l > 0",
+      "E_l == 150300",
+      "E_h > 0",
+      "E_h == 207300",
+      "10000*a_l == -57",
+      "10000*a_h == -18",
+      "a_l < a_h",
+      "a_h < 0",
+      "Q_A > 0",
+      "chi > 0",
+      "c_Q > 0",
+      "k_Q > 0",
+      "T_r > 0",
+      "T_NI > T_r",
+      "T_max > T_NI",
+      "N_strip == 4",
+      "s >= 0",
+      "s <= 1",
+      "s*(s-1) == 0",
+      "(1+2*chi*Q_A)*(1+19*a_h)**2 < 1"
+    ],
+    "maps": [
+      {
+        "name": "condition_reference_and_geometry",
+        "src": "BathTemperature",
+        "dst": "ConditionedNominalBilayer",
+        "assignments": {
+          "T": "T",
+          "delta_T": "T - T_ref",
+          "d_total": "h_l + h_h",
+          "r_h": "h_l/h_h",
+          "r_E": "E_l/E_h"
+        },
+        "evidence": [
+          "E_PREPARATION",
+          "E_SELECTED",
+          "E_GEOMETRY",
+          "E_EL",
+          "E_EH",
+          "E_APPROXIMATION"
+        ]
+      },
+      {
+        "name": "enter_donor_material_block",
+        "src": "ConditionedNominalBilayer",
+        "dst": "PreparedReferenceProduct",
+        "assignments": {
+          "T": "T",
+          "R": "ell",
+          "r": "ell/2",
+          "c_beta": "1",
+          "s_beta": "0",
+          "L_ref_sq": "5*ell**2/4",
+          "D0_xx": "4/5",
+          "D0_xy": "2/5",
+          "D0_yy": "1/5",
+          "ctx_T": "T",
+          "ctx_delta_T": "delta_T",
+          "ctx_d_total": "d_total",
+          "ctx_r_h": "r_h",
+          "ctx_r_E": "r_E"
+        },
+        "evidence": [
+          "E_CROSSOVER_CONTEXT",
+          "E_AUXILIARY_DONOR_GEOMETRY"
+        ]
+      },
+      {
+        "name": "equilibrated_order",
+        "src": "PreparedReferenceProduct",
+        "dst": "OrientationalOrderProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q_A*exp(-c_Q*exp(k_Q*(T - T_NI)))",
+          "Q_ref": "Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI)))",
+          "ctx_T": "ctx_T",
+          "ctx_delta_T": "ctx_delta_T",
+          "ctx_d_total": "ctx_d_total",
+          "ctx_r_h": "ctx_r_h",
+          "ctx_r_E": "ctx_r_E"
+        },
+        "evidence": [
+          "e_order",
+          "e_fit",
+          "e_conditioning",
+          "e_reference_conversion"
+        ]
+      },
+      {
+        "name": "longitudinal_anisotropy",
+        "src": "OrientationalOrderProduct",
+        "dst": "LongitudinalMaterialProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "1 + 2*chi*Q",
+          "G_ref": "1 + 2*chi*Q_ref",
+          "ctx_T": "ctx_T",
+          "ctx_delta_T": "ctx_delta_T",
+          "ctx_d_total": "ctx_d_total",
+          "ctx_r_h": "ctx_r_h",
+          "ctx_r_E": "ctx_r_E"
+        },
+        "evidence": [
+          "e_longitudinal_state",
+          "e_fit"
+        ]
+      },
+      {
+        "name": "reference_free_span",
+        "src": "LongitudinalMaterialProduct",
+        "dst": "NaturalSpanProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "G_parallel",
+          "G_ref": "G_ref",
+          "eta": "G_parallel/G_ref",
+          "L_free_sq": "L_ref_sq*G_parallel/G_ref",
+          "ctx_T": "ctx_T",
+          "ctx_delta_T": "ctx_delta_T",
+          "ctx_d_total": "ctx_d_total",
+          "ctx_r_h": "ctx_r_h",
+          "ctx_r_E": "ctx_r_E"
+        },
+        "evidence": [
+          "e_free_contraction",
+          "e_reference_conversion",
+          "e_domain"
+        ]
+      },
+      {
+        "name": "return_bilayer_free_strains",
+        "src": "NaturalSpanProduct",
+        "dst": "LongitudinalFreeStrainPair",
+        "assignments": {
+          "T": "ctx_T",
+          "delta_T": "ctx_delta_T",
+          "d_total": "ctx_d_total",
+          "r_h": "ctx_r_h",
+          "r_E": "ctx_r_E",
+          "eps_l": "(1-s)*a_l*ctx_delta_T+s*(sqrt(eta*G_ref/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h": "a_h*ctx_delta_T"
+        },
+        "evidence": [
+          "E_CROSSOVER_CONTEXT",
+          "E_COMMON_REFERENCE",
+          "E_BINARY_CONSTITUTIVE_SELECTOR",
+          "E_MATCHED_MODULUS"
+        ]
+      },
+      {
+        "name": "local_elastic_polynomials",
+        "src": "LongitudinalFreeStrainPair",
+        "dst": "LocalElasticPolynomialData",
+        "assignments": {
+          "T": "T",
+          "delta_T": "delta_T",
+          "d_total": "d_total",
+          "r_h": "r_h",
+          "r_E": "r_E",
+          "eps_l": "eps_l",
+          "eps_h": "eps_h",
+          "sigma_shift_l": "-E_l*eps_l",
+          "sigma_shift_h": "-E_h*eps_h",
+          "psi_const_l": "E_l*eps_l**2/2",
+          "psi_const_h": "E_h*eps_h**2/2"
+        },
+        "evidence": [
+          "E_BEAM_LAWS",
+          "E_EL",
+          "E_EH",
+          "E_APPROXIMATION"
+        ]
+      },
+      {
+        "name": "integrate_rectangular_section",
+        "src": "LocalElasticPolynomialData",
+        "dst": "SectionEnergyAndResultants",
+        "assignments": {
+          "T": "T",
+          "delta_T": "delta_T",
+          "d_total": "d_total",
+          "r_h": "r_h",
+          "r_E": "r_E",
+          "eps_l": "eps_l",
+          "eps_h": "eps_h",
+          "A_s": "b*(E_l*h_l + E_h*h_h)",
+          "B_s": "b*(E_h*h_h**2 - E_l*h_l**2)/2",
+          "D_s": "b*(E_h*h_h**3 + E_l*h_l**3)/3",
+          "N_star": "-b*(h_l*sigma_shift_l + h_h*sigma_shift_h)",
+          "M_star": "b*(h_l**2*sigma_shift_l - h_h**2*sigma_shift_h)/2",
+          "Delta_s": "b**2*(E_l**2*h_l**4 + E_h**2*h_h**4 + E_l*E_h*(4*h_l**3*h_h + 6*h_l**2*h_h**2 + 4*h_l*h_h**3))/12",
+          "U_star": "b*(h_l*psi_const_l + h_h*psi_const_h)"
+        },
+        "evidence": [
+          "E_GEOMETRY",
+          "E_BEAM_LAWS",
+          "E_SECTION"
+        ]
+      },
+      {
+        "name": "solve_unloaded_section",
+        "src": "SectionEnergyAndResultants",
+        "dst": "UnloadedSectionState",
+        "assignments": {
+          "T": "T",
+          "delta_T": "delta_T",
+          "d_total": "d_total",
+          "r_h": "r_h",
+          "r_E": "r_E",
+          "eps_l": "eps_l",
+          "eps_h": "eps_h",
+          "A_s": "A_s",
+          "B_s": "B_s",
+          "D_s": "D_s",
+          "N_star": "N_star",
+          "M_star": "M_star",
+          "Delta_s": "Delta_s",
+          "U_star": "U_star",
+          "eps_axis": "(D_s*N_star - B_s*M_star)/Delta_s",
+          "kappa": "(B_s*N_star - A_s*M_star)/Delta_s",
+          "N_force": "A_s*(D_s*N_star - B_s*M_star)/Delta_s - B_s*(B_s*N_star - A_s*M_star)/Delta_s - N_star",
+          "M_moment": "B_s*(D_s*N_star - B_s*M_star)/Delta_s - D_s*(B_s*N_star - A_s*M_star)/Delta_s - M_star",
+          "V_shear": "0"
+        },
+        "evidence": [
+          "E_BEAM_LAWS",
+          "E_BALANCE",
+          "E_SUPPORT",
+          "E_SECTION"
+        ]
+      },
+      {
+        "name": "identify_timoshenko_kernel",
+        "src": "UnloadedSectionState",
+        "dst": "EffectiveBilayerCurvature",
+        "assignments": {
+          "T": "T",
+          "delta_T": "delta_T",
+          "d_total": "d_total",
+          "r_h": "r_h",
+          "r_E": "r_E",
+          "eps_l": "eps_l",
+          "eps_h": "eps_h",
+          "eps_axis": "eps_axis",
+          "kappa": "kappa",
+          "delta_eps": "eps_l - eps_h",
+          "F_timo": "6*(1 + r_h)**2*r_h*r_E/(3*(1 + r_h)**2*r_h*r_E + (1 + r_h*r_E)*(r_h**3*r_E + 1))"
+        },
+        "evidence": [
+          "E_TIMOSHENKO",
+          "E_TRANSFER",
+          "E_SECTION"
+        ]
+      },
+      {
+        "name": "clamped_beam_kinematics",
+        "src": "EffectiveBilayerCurvature",
+        "dst": "ClampedBeamPolynomial",
+        "assignments": {
+          "T": "T",
+          "delta_T": "delta_T",
+          "d_total": "d_total",
+          "r_h": "r_h",
+          "r_E": "r_E",
+          "eps_l": "eps_l",
+          "eps_h": "eps_h",
+          "eps_axis": "eps_axis",
+          "kappa": "kappa",
+          "delta_eps": "delta_eps",
+          "F_timo": "F_timo",
+          "w_quad": "F_timo*delta_eps/(2*d_total)"
+        },
+        "evidence": [
+          "E_BEAM_LAWS",
+          "E_BALANCE",
+          "E_SUPPORT",
+          "E_TIMOSHENKO",
+          "E_TRANSFER",
+          "E_ANGLE"
+        ]
+      },
+      {
+        "name": "read_end_tangent",
+        "src": "ClampedBeamPolynomial",
+        "dst": "EndTangentDeflection",
+        "assignments": {
+          "theta_end": "2*ell*w_quad"
+        },
+        "evidence": [
+          "E_GEOMETRY",
+          "E_BEAM_LAWS",
+          "E_ANGLE"
+        ]
+      }
+    ],
+    "path": [
+      "condition_reference_and_geometry",
+      "enter_donor_material_block",
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span",
+      "return_bilayer_free_strains",
+      "local_elastic_polynomials",
+      "integrate_rectangular_section",
+      "solve_unloaded_section",
+      "identify_timoshenko_kernel",
+      "clamped_beam_kinematics",
+      "read_end_tangent"
+    ],
+    "routes": [],
+    "physical_diagram": {
+      "components": [
+        {
+          "id": "bath",
+          "name": "Equilibrated water bath and conditioned thermal reference",
+          "scale_ids": [
+            "S_BATH"
+          ],
+          "relation_ids": [
+            "R_CONTROL_AND_CONTEXT",
+            "R_FIXED_PARAMETERS",
+            "R_PRODUCT_PRESERVATION"
+          ]
+        },
+        {
+          "id": "llp_layer",
+          "name": "Selected lower constituent with LLP or aligned LCE natural strain and declared matched axial modulus",
+          "scale_ids": [
+            "S_LAYER",
+            "S_SECTION"
+          ],
+          "relation_ids": [
+            "R_FIXED_PARAMETERS",
+            "R_ALIGNMENT_BRIDGE",
+            "R_EXIT_FREE_STRAINS",
+            "R_LOCAL_CONSTITUTIVE_LAWS",
+            "R_CHILD_PREDICATES",
+            "R_ENDPOINT_DIRECTION_TEST",
+            "R_EXACT_RESTORATION"
+          ]
+        },
+        {
+          "id": "hlp_layer",
+          "name": "HLP constituent at positive y, with its own longitudinal free strain and local elastic law",
+          "scale_ids": [
+            "S_LAYER",
+            "S_SECTION"
+          ],
+          "relation_ids": [
+            "R_FIXED_PARAMETERS",
+            "R_EXIT_FREE_STRAINS",
+            "R_LOCAL_CONSTITUTIVE_LAWS",
+            "R_CHILD_PREDICATES"
+          ]
+        },
+        {
+          "id": "bonded_section",
+          "name": "Perfectly bonded nominal rectangular bilayer cross-section",
+          "scale_ids": [
+            "S_SECTION"
+          ],
+          "relation_ids": [
+            "R_SECTION_INTEGRATION",
+            "R_UNLOADED_EQUILIBRIUM",
+            "R_EFFECTIVE_CURVATURE",
+            "R_CHILD_PREDICATES"
+          ]
+        },
+        {
+          "id": "root_support",
+          "name": "Ideal rigid post and glass-supported clamp",
+          "scale_ids": [
+            "S_BEAM"
+          ],
+          "relation_ids": [
+            "R_UNLOADED_EQUILIBRIUM"
+          ]
+        },
+        {
+          "id": "beam_span",
+          "name": "Uniform 40 micrometer unloaded beam with a free tip",
+          "scale_ids": [
+            "S_BEAM"
+          ],
+          "relation_ids": [
+            "R_FIXED_PARAMETERS",
+            "R_UNLOADED_EQUILIBRIUM",
+            "R_BEAM_READOUT"
+          ]
+        },
+        {
+          "id": "end_tangent",
+          "name": "Signed free-end tangent relative to the conditioned clamp direction",
+          "scale_ids": [
+            "S_BEAM"
+          ],
+          "relation_ids": [
+            "R_BEAM_READOUT",
+            "R_ENDPOINT_DIRECTION_TEST",
+            "R_EXACT_RESTORATION"
+          ]
+        },
+        {
+          "id": "lce_material",
+          "name": "Aligned equilibrium LCE natural-strain material law",
+          "scale_ids": [
+            "s_preparation",
+            "s_order",
+            "s_chain",
+            "s_strip"
+          ],
+          "relation_ids": [
+            "R_DONOR_ENTRY",
+            "R_DONOR_ADMISSIBILITY",
+            "R_ALIGNMENT_BRIDGE",
+            "R_COPIED_ORDER",
+            "R_COPIED_ANISOTROPY",
+            "R_COPIED_NATURAL_SPAN",
+            "R_PRODUCT_PRESERVATION",
+            "R_EXIT_FREE_STRAINS"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "source": "bath",
+          "target": "llp_layer",
+          "relation_ids": [
+            "R_CONTROL_AND_CONTEXT",
+            "R_EXIT_FREE_STRAINS"
+          ],
+          "meaning": "Common temperature defines the lower eigenstrain at the 294.15 K recipient reference; s selects the complete LLP or LCE law."
+        },
+        {
+          "source": "bath",
+          "target": "hlp_layer",
+          "relation_ids": [
+            "R_CONTROL_AND_CONTEXT",
+            "R_EXIT_FREE_STRAINS"
+          ],
+          "meaning": "The same equilibrium temperature supplies the retained HLP eigenstrain."
+        },
+        {
+          "source": "bath",
+          "target": "lce_material",
+          "relation_ids": [
+            "R_DONOR_ENTRY",
+            "R_COPIED_ORDER",
+            "R_PRODUCT_PRESERVATION"
+          ],
+          "meaning": "The donor block receives the physical temperature and preserves all five recipient context coordinates."
+        },
+        {
+          "source": "lce_material",
+          "target": "llp_layer",
+          "relation_ids": [
+            "R_ALIGNMENT_BRIDGE",
+            "R_EXIT_FREE_STRAINS"
+          ],
+          "meaning": "The longitudinal LCE natural stretch is aligned to the beam axis, normalized to the recipient reference, and selected only for s=1."
+        },
+        {
+          "source": "llp_layer",
+          "target": "bonded_section",
+          "relation_ids": [
+            "R_LOCAL_CONSTITUTIVE_LAWS",
+            "R_SECTION_INTEGRATION"
+          ],
+          "meaning": "The lower constituent contributes its stress and energy polynomials with the selected eigenstrain and declared positive modulus."
+        },
+        {
+          "source": "hlp_layer",
+          "target": "bonded_section",
+          "relation_ids": [
+            "R_LOCAL_CONSTITUTIVE_LAWS",
+            "R_SECTION_INTEGRATION"
+          ],
+          "meaning": "The upper HLP constituent contributes its independent stress and energy polynomials."
+        },
+        {
+          "source": "bonded_section",
+          "target": "llp_layer",
+          "relation_ids": [
+            "R_UNLOADED_EQUILIBRIUM"
+          ],
+          "meaning": "Shared section extension and curvature determine constrained lower stress; free strain does not impose zero local stress."
+        },
+        {
+          "source": "bonded_section",
+          "target": "hlp_layer",
+          "relation_ids": [
+            "R_UNLOADED_EQUILIBRIUM"
+          ],
+          "meaning": "The same section solution determines constrained upper stress."
+        },
+        {
+          "source": "root_support",
+          "target": "beam_span",
+          "relation_ids": [
+            "R_UNLOADED_EQUILIBRIUM",
+            "R_BEAM_READOUT"
+          ],
+          "meaning": "The retained ideal clamp supplies zero root displacement and tangent rotation."
+        },
+        {
+          "source": "beam_span",
+          "target": "bonded_section",
+          "relation_ids": [
+            "R_UNLOADED_EQUILIBRIUM"
+          ],
+          "meaning": "The unloaded free tip and absence of distributed loads impose zero total section force, moment and shear."
+        },
+        {
+          "source": "bonded_section",
+          "target": "beam_span",
+          "relation_ids": [
+            "R_EFFECTIVE_CURVATURE",
+            "R_BEAM_READOUT"
+          ],
+          "meaning": "The section solution supplies uniform signed curvature for the retained first-order beam kinematics."
+        },
+        {
+          "source": "beam_span",
+          "target": "end_tangent",
+          "relation_ids": [
+            "R_BEAM_READOUT",
+            "R_ENDPOINT_DIRECTION_TEST",
+            "R_EXACT_RESTORATION"
+          ],
+          "meaning": "The unchanged terminal map reads the actual end tangent; endpoint sign and selector removal are separate behavior obligations."
+        }
+      ]
+    },
+    "coverage": {
+      "R_CONTROL_AND_CONTEXT": [
+        "condition_reference_and_geometry",
+        "enter_donor_material_block",
+        "return_bilayer_free_strains"
+      ],
+      "R_FIXED_PARAMETERS": [
+        "BathTemperature",
+        "ConditionedNominalBilayer",
+        "LongitudinalFreeStrainPair"
+      ],
+      "R_DONOR_ENTRY": [
+        "enter_donor_material_block"
+      ],
+      "R_DONOR_ADMISSIBILITY": [
+        "enter_donor_material_block",
+        "equilibrated_order",
+        "longitudinal_anisotropy",
+        "reference_free_span"
+      ],
+      "R_ALIGNMENT_BRIDGE": [
+        "PreparedReferenceProduct",
+        "return_bilayer_free_strains"
+      ],
+      "R_COPIED_ORDER": [
+        "equilibrated_order"
+      ],
+      "R_COPIED_ANISOTROPY": [
+        "longitudinal_anisotropy"
+      ],
+      "R_COPIED_NATURAL_SPAN": [
+        "reference_free_span"
+      ],
+      "R_PRODUCT_PRESERVATION": [
+        "enter_donor_material_block",
+        "equilibrated_order",
+        "longitudinal_anisotropy",
+        "reference_free_span",
+        "return_bilayer_free_strains"
+      ],
+      "R_EXIT_FREE_STRAINS": [
+        "return_bilayer_free_strains"
+      ],
+      "R_LOCAL_CONSTITUTIVE_LAWS": [
+        "local_elastic_polynomials"
+      ],
+      "R_SECTION_INTEGRATION": [
+        "integrate_rectangular_section"
+      ],
+      "R_UNLOADED_EQUILIBRIUM": [
+        "solve_unloaded_section"
+      ],
+      "R_EFFECTIVE_CURVATURE": [
+        "identify_timoshenko_kernel"
+      ],
+      "R_BEAM_READOUT": [
+        "clamped_beam_kinematics",
+        "read_end_tangent"
+      ],
+      "R_CHILD_PREDICATES": [
+        "LongitudinalFreeStrainPair",
+        "LocalElasticPolynomialData",
+        "SectionEnergyAndResultants",
+        "UnloadedSectionState",
+        "EffectiveBilayerCurvature",
+        "ClampedBeamPolynomial",
+        "EndTangentDeflection"
+      ],
+      "R_ENDPOINT_DIRECTION_TEST": [
+        "return_bilayer_free_strains",
+        "identify_timoshenko_kernel",
+        "clamped_beam_kinematics",
+        "read_end_tangent"
+      ],
+      "R_EXACT_RESTORATION": [
+        "return_bilayer_free_strains",
+        "local_elastic_polynomials",
+        "integrate_rectangular_section",
+        "solve_unloaded_section",
+        "identify_timoshenko_kernel",
+        "clamped_beam_kinematics",
+        "read_end_tangent"
+      ]
+    },
+    "categorical_reasoning": {
+      "category": "Unit-tagged admissible real sets and static maps",
+      "edit": "Internal component substitution with a context-preserving product lift of three frozen donor maps.",
+      "preservation": "Projection gives each exact frozen donor map. Seven recipient maps retain their exact records. All child domains and the independent endpoint require Lean proof."
+    },
+    "gaps": []
+  },
+  "reference": {
+    "objects": [
+      {
+        "name": "BathTemperature",
+        "scale": "S_BATH",
+        "fields": {
+          "T": "K"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19"
+        ]
+      },
+      {
+        "name": "ConditionedNominalBilayer",
+        "scale": "S_BATH x S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0"
+        ]
+      },
+      {
+        "name": "PreparedReferenceProduct",
+        "scale": "Conditioned monodomain alignment and initial attachment geometry",
+        "fields": {
+          "T": "K",
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "T": [
+            293.15,
+            373.15
+          ],
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ]
+        },
+        "conditions": [
+          "T >= T_r",
+          "T <= T_max",
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "T == ctx_T"
+        ]
+      },
+      {
+        "name": "OrientationalOrderProduct",
+        "scale": "Current and reference mesogen-order ports with programmed geometric memory",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "Q == Q_A*exp(-c_Q*exp(k_Q*(ctx_T-T_NI)))",
+          "Q_ref == Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))"
+        ]
+      },
+      {
+        "name": "LongitudinalMaterialProduct",
+        "scale": "Effective longitudinal chain anisotropy",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "Q == Q_A*exp(-c_Q*exp(k_Q*(ctx_T-T_NI)))",
+          "Q_ref == Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))"
+        ]
+      },
+      {
+        "name": "NaturalSpanProduct",
+        "scale": "Assembly-referenced natural contraction and strip length",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "ctx_T": "K",
+          "ctx_delta_T": "K",
+          "ctx_d_total": "m",
+          "ctx_r_h": "1",
+          "ctx_r_E": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "ctx_T >= 0",
+          "ctx_T >= T_ref",
+          "ctx_T <= T_ref + 19",
+          "ctx_delta_T >= 0",
+          "ctx_delta_T <= 19",
+          "ctx_delta_T == ctx_T - T_ref",
+          "ctx_d_total == h_l + h_h",
+          "ctx_d_total > 0",
+          "ctx_r_h*h_h == h_l",
+          "ctx_r_h > 0",
+          "ctx_r_E*E_h == E_l",
+          "ctx_r_E > 0",
+          "R == ell",
+          "2*r == ell",
+          "c_beta == 1",
+          "s_beta == 0",
+          "4*L_ref_sq == 5*ell**2",
+          "5*D0_xx == 4",
+          "5*D0_xy == 2",
+          "5*D0_yy == 1",
+          "Q == Q_A*exp(-c_Q*exp(k_Q*(ctx_T-T_NI)))",
+          "Q_ref == Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))"
+        ]
+      },
+      {
+        "name": "LongitudinalFreeStrainPair",
+        "scale": "S_LAYER",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0"
+        ]
+      },
+      {
+        "name": "LocalElasticPolynomialData",
+        "scale": "S_LAYER",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "sigma_shift_l": "Pa",
+          "sigma_shift_h": "Pa",
+          "psi_const_l": "Pa",
+          "psi_const_h": "Pa"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "sigma_shift_l": [
+            0,
+            "inf"
+          ],
+          "sigma_shift_h": [
+            0,
+            "inf"
+          ],
+          "psi_const_l": [
+            0,
+            "inf"
+          ],
+          "psi_const_h": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "sigma_shift_l == -E_l*eps_l",
+          "sigma_shift_h == -E_h*eps_h",
+          "2*psi_const_l == E_l*eps_l**2",
+          "2*psi_const_h == E_h*eps_h**2"
+        ]
+      },
+      {
+        "name": "SectionEnergyAndResultants",
+        "scale": "S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "A_s": "N",
+          "B_s": "N*m",
+          "D_s": "N*m**2",
+          "N_star": "N",
+          "M_star": "N*m",
+          "Delta_s": "N**2*m**2",
+          "U_star": "N"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "A_s": [
+            0,
+            "inf"
+          ],
+          "B_s": [
+            "-inf",
+            "inf"
+          ],
+          "D_s": [
+            0,
+            "inf"
+          ],
+          "N_star": [
+            "-inf",
+            "inf"
+          ],
+          "M_star": [
+            "-inf",
+            "inf"
+          ],
+          "Delta_s": [
+            0,
+            "inf"
+          ],
+          "U_star": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "A_s == b*(E_l*h_l + E_h*h_h)",
+          "A_s > 0",
+          "2*B_s == b*(E_h*h_h**2 - E_l*h_l**2)",
+          "3*D_s == b*(E_h*h_h**3 + E_l*h_l**3)",
+          "D_s > 0",
+          "N_star == b*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "2*M_star == b*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "Delta_s == A_s*D_s - B_s**2",
+          "Delta_s > 0",
+          "2*U_star == b*(E_l*h_l*eps_l**2 + E_h*h_h*eps_h**2)"
+        ]
+      },
+      {
+        "name": "UnloadedSectionState",
+        "scale": "S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "A_s": "N",
+          "B_s": "N*m",
+          "D_s": "N*m**2",
+          "N_star": "N",
+          "M_star": "N*m",
+          "Delta_s": "N**2*m**2",
+          "U_star": "N",
+          "eps_axis": "1",
+          "kappa": "1/m",
+          "N_force": "N",
+          "M_moment": "N*m",
+          "V_shear": "N"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "A_s": [
+            0,
+            "inf"
+          ],
+          "B_s": [
+            "-inf",
+            "inf"
+          ],
+          "D_s": [
+            0,
+            "inf"
+          ],
+          "N_star": [
+            "-inf",
+            "inf"
+          ],
+          "M_star": [
+            "-inf",
+            "inf"
+          ],
+          "Delta_s": [
+            0,
+            "inf"
+          ],
+          "U_star": [
+            0,
+            "inf"
+          ],
+          "eps_axis": [
+            "-inf",
+            "inf"
+          ],
+          "kappa": [
+            "-inf",
+            "inf"
+          ],
+          "N_force": [
+            0,
+            0
+          ],
+          "M_moment": [
+            0,
+            0
+          ],
+          "V_shear": [
+            0,
+            0
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "A_s == b*(E_l*h_l + E_h*h_h)",
+          "A_s > 0",
+          "2*B_s == b*(E_h*h_h**2 - E_l*h_l**2)",
+          "3*D_s == b*(E_h*h_h**3 + E_l*h_l**3)",
+          "D_s > 0",
+          "N_star == b*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "2*M_star == b*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "Delta_s == A_s*D_s - B_s**2",
+          "Delta_s > 0",
+          "2*U_star == b*(E_l*h_l*eps_l**2 + E_h*h_h*eps_h**2)",
+          "Delta_s*eps_axis == D_s*N_star - B_s*M_star",
+          "Delta_s*kappa == B_s*N_star - A_s*M_star",
+          "N_force == A_s*eps_axis - B_s*kappa - N_star",
+          "M_moment == B_s*eps_axis - D_s*kappa - M_star",
+          "N_force == 0",
+          "M_moment == 0",
+          "V_shear == 0"
+        ]
+      },
+      {
+        "name": "EffectiveBilayerCurvature",
+        "scale": "S_SECTION",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "eps_axis": "1",
+          "kappa": "1/m",
+          "delta_eps": "1",
+          "F_timo": "1"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "eps_axis": [
+            "-inf",
+            "inf"
+          ],
+          "kappa": [
+            "-inf",
+            "inf"
+          ],
+          "delta_eps": [
+            "-inf",
+            "inf"
+          ],
+          "F_timo": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "2*(E_l*h_l + E_h*h_h)*eps_axis - (E_h*h_h**2 - E_l*h_l**2)*kappa == 2*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "3*(E_h*h_h**2 - E_l*h_l**2)*eps_axis - 2*(E_h*h_h**3 + E_l*h_l**3)*kappa == 3*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "delta_eps == eps_l - eps_h",
+          "F_timo > 0",
+          "F_timo*(3*(1 + r_h)**2*r_h*r_E + (1 + r_h*r_E)*(r_h**3*r_E + 1)) == 6*(1 + r_h)**2*r_h*r_E",
+          "d_total*kappa == F_timo*delta_eps"
+        ]
+      },
+      {
+        "name": "ClampedBeamPolynomial",
+        "scale": "S_BEAM",
+        "fields": {
+          "T": "K",
+          "delta_T": "K",
+          "d_total": "m",
+          "r_h": "1",
+          "r_E": "1",
+          "eps_l": "1",
+          "eps_h": "1",
+          "eps_axis": "1",
+          "kappa": "1/m",
+          "delta_eps": "1",
+          "F_timo": "1",
+          "w_quad": "1/m"
+        },
+        "bounds": {
+          "T": [
+            0,
+            "inf"
+          ],
+          "delta_T": [
+            0,
+            19
+          ],
+          "d_total": [
+            0,
+            "inf"
+          ],
+          "r_h": [
+            0,
+            "inf"
+          ],
+          "r_E": [
+            0,
+            "inf"
+          ],
+          "eps_l": [
+            "-inf",
+            0
+          ],
+          "eps_h": [
+            "-inf",
+            0
+          ],
+          "eps_axis": [
+            "-inf",
+            "inf"
+          ],
+          "kappa": [
+            "-inf",
+            "inf"
+          ],
+          "delta_eps": [
+            "-inf",
+            "inf"
+          ],
+          "F_timo": [
+            0,
+            "inf"
+          ],
+          "w_quad": [
+            "-inf",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "T >= T_ref",
+          "T <= T_ref + 19",
+          "delta_T == T - T_ref",
+          "d_total == h_l + h_h",
+          "d_total > 0",
+          "r_h*h_h == h_l",
+          "r_h > 0",
+          "r_E*E_h == E_l",
+          "r_E > 0",
+          "eps_l == (1-s)*a_l*delta_T+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)",
+          "eps_h == a_h*delta_T",
+          "1 + eps_l > 0",
+          "1 + eps_h > 0",
+          "2*(E_l*h_l + E_h*h_h)*eps_axis - (E_h*h_h**2 - E_l*h_l**2)*kappa == 2*(E_l*h_l*eps_l + E_h*h_h*eps_h)",
+          "3*(E_h*h_h**2 - E_l*h_l**2)*eps_axis - 2*(E_h*h_h**3 + E_l*h_l**3)*kappa == 3*(E_h*h_h**2*eps_h - E_l*h_l**2*eps_l)",
+          "delta_eps == eps_l - eps_h",
+          "F_timo > 0",
+          "F_timo*(3*(1 + r_h)**2*r_h*r_E + (1 + r_h*r_E)*(r_h**3*r_E + 1)) == 6*(1 + r_h)**2*r_h*r_E",
+          "d_total*kappa == F_timo*delta_eps",
+          "2*w_quad == kappa"
+        ]
+      },
+      {
+        "name": "EndTangentDeflection",
+        "scale": "S_BEAM",
+        "fields": {
+          "theta_end": "rad"
+        },
+        "bounds": {
+          "theta_end": [
+            "-inf",
+            "inf"
+          ]
+        },
+        "conditions": []
+      }
+    ],
+    "params": {
+      "T_ref": {
+        "unit": "K",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "ell": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "h_l": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "h_h": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "b": {
+        "unit": "m",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "E_l": {
+        "unit": "Pa",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "E_h": {
+        "unit": "Pa",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "a_l": {
+        "unit": "1/K",
+        "bounds": [
+          "-inf",
+          0
+        ]
+      },
+      "a_h": {
+        "unit": "1/K",
+        "bounds": [
+          "-inf",
+          0
+        ]
+      },
+      "Q_A": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "chi": {
+        "unit": "1",
+        "bounds": [
+          1.17,
+          1.17
+        ]
+      },
+      "c_Q": {
+        "unit": "1",
+        "bounds": [
+          0.703,
+          0.703
+        ]
+      },
+      "k_Q": {
+        "unit": "1/K",
+        "bounds": [
+          0.051,
+          0.051
+        ]
+      },
+      "T_NI": {
+        "unit": "K",
+        "bounds": [
+          338.05,
+          338.05
+        ]
+      },
+      "T_r": {
+        "unit": "K",
+        "bounds": [
+          293.15,
+          293.15
+        ]
+      },
+      "T_max": {
+        "unit": "K",
+        "bounds": [
+          373.15,
+          373.15
+        ]
+      },
+      "N_strip": {
+        "unit": "1",
+        "bounds": [
+          4,
+          4
+        ]
+      },
+      "s": {
+        "unit": "1",
+        "bounds": [
+          0,
+          1
+        ]
+      }
+    },
+    "conditions": [
+      "T_ref > 0",
+      "100*T_ref == 29415",
+      "ell > 0",
+      "1000000*ell == 40",
+      "h_l > 0",
+      "10000000*h_l == 55",
+      "h_h > 0",
+      "10000000*h_h == 55",
+      "h_l == h_h",
+      "b > 0",
+      "1000000*b == 12",
+      "E_l > 0",
+      "E_l == 150300",
+      "E_h > 0",
+      "E_h == 207300",
+      "10000*a_l == -57",
+      "10000*a_h == -18",
+      "a_l < a_h",
+      "a_h < 0",
+      "Q_A > 0",
+      "chi > 0",
+      "c_Q > 0",
+      "k_Q > 0",
+      "T_r > 0",
+      "T_NI > T_r",
+      "T_max > T_NI",
+      "N_strip == 4",
+      "s >= 0",
+      "s <= 1",
+      "s*(s-1) == 0",
+      "(1+2*chi*Q_A)*(1+19*a_h)**2 < 1"
+    ],
+    "src": "BathTemperature",
+    "dst": "EndTangentDeflection",
+    "outputs": {
+      "theta_end": "6*ell*E_l*E_h*h_l*h_h*(h_l+h_h)*((1-s)*a_l*(T-T_ref)+s*(sqrt((1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_ref-T_NI)))))-1)-a_h*(T-T_ref))/(E_l**2*h_l**4 + E_h**2*h_h**4 + E_l*E_h*(4*h_l**3*h_h + 6*h_l**2*h_h**2 + 4*h_l*h_h**3))"
+    },
+    "required_objects": [
+      "BathTemperature",
+      "ConditionedNominalBilayer",
+      "PreparedReferenceProduct",
+      "OrientationalOrderProduct",
+      "LongitudinalMaterialProduct",
+      "NaturalSpanProduct",
+      "LongitudinalFreeStrainPair",
+      "LocalElasticPolynomialData",
+      "SectionEnergyAndResultants",
+      "UnloadedSectionState",
+      "EffectiveBilayerCurvature",
+      "ClampedBeamPolynomial",
+      "EndTangentDeflection"
+    ],
+    "required_maps": [
+      "condition_reference_and_geometry",
+      "enter_donor_material_block",
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span",
+      "return_bilayer_free_strains",
+      "local_elastic_polynomials",
+      "integrate_rectangular_section",
+      "solve_unloaded_section",
+      "identify_timoshenko_kernel",
+      "clamped_beam_kinematics",
+      "read_end_tangent"
+    ],
+    "assumptions": [
+      "This is a conditional matched-modulus aligned-LCE/HLP-hydrogel model family. s=0 restores LLP; s=1 engages the LCE law. The binary selector is not a continuous mixture or time control.",
+      "Common reference T_ref=294.15 K and input interval T_ref through T_ref+19 K. Donor T_r=293.15 K remains unchanged inside its material block. A ratio cancels the donor reference.",
+      "E_l=150300 Pa is a declared axial design modulus for the selected LCE layer, not a donor measurement. E_h=207300 Pa and all nominal recipient dimensions remain. Both moduli are constant and positive.",
+      "Perfect bonding imposes epsilon_x=epsilon_axis-y*kappa. Local elastic laws are sigma_i=E_i*(epsilon_x-eps_i) and psi_i=E_i*(epsilon_x-eps_i)^2/2 on -h_l<=y<=0 and 0<=y<=h_h.",
+      "Integrate local stress over the original section. Zero total axial force and bending moment give A_s*epsilon_axis-B_s*kappa=N_star and B_s*epsilon_axis-D_s*kappa=M_star. Delta_s=A_s*D_s-B_s^2 is positive.",
+      "Independent output derivation. Eliminate epsilon_axis from those two balances to obtain kappa=(B_s*N_star-A_s*M_star)/Delta_s. Substituting the independently integrated A_s, B_s, D_s, N_star and M_star simplifies to 6*E_l*E_h*h_l*h_h*(h_l+h_h)*(eps_l-eps_h)/P. The end tangent is ell*kappa. P=E_l^2*h_l^4+E_h^2*h_h^4+E_l*E_h*(4*h_l^3*h_h+6*h_l^2*h_h^2+4*h_l*h_h^3). This endpoint is frozen before factorizing the candidate maps.",
+      "The donor supplies Q(T)=Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))) and G(T)=1+2*chi*Q(T). Its eta=G(T)/G(T_r) is squared stretch. The common-reference engineering strain is sqrt(eta*G(T_r)/G(T_ref))-1.",
+      "R=ell, r=ell/2 and beta=0 give an auxiliary admissible donor reference envelope. They are witness coordinates, not a rotor installed in the bilayer. The material readout is independent of them.",
+      "Retain the source conditional longitudinal eigenstrain, equilibrium and first-order beam approximation. Ignore transverse/solvent feedback, shear and end corrections. L/h=40/11 has no established quantitative approximation error.",
+      "The amplitude inequality constrains independent material parameters. The target angle sign is not a domain premise. Novelty, empirical accuracy and fabrication feasibility are separate statuses.",
+      "Physical relation coverage and evidence aliases are locally aligned to the preserved Astra physical-reference response under the independently reviewed endpoint scope. The exact symbolic interfaces, mathematical endpoint and original derivation remain unchanged. Scientific source review and final mutation acceptance are pending."
+    ],
+    "physical_relation_coverage": {
+      "R_CONTROL_AND_CONTEXT": [
+        "BathTemperature",
+        "ConditionedNominalBilayer",
+        "PreparedReferenceProduct",
+        "NaturalSpanProduct",
+        "LongitudinalFreeStrainPair"
+      ],
+      "R_FIXED_PARAMETERS": [
+        "BathTemperature",
+        "ConditionedNominalBilayer",
+        "LongitudinalFreeStrainPair"
+      ],
+      "R_DONOR_ENTRY": [
+        "ConditionedNominalBilayer",
+        "PreparedReferenceProduct"
+      ],
+      "R_DONOR_ADMISSIBILITY": [
+        "ConditionedNominalBilayer",
+        "PreparedReferenceProduct",
+        "OrientationalOrderProduct",
+        "LongitudinalMaterialProduct",
+        "NaturalSpanProduct"
+      ],
+      "R_ALIGNMENT_BRIDGE": [
+        "PreparedReferenceProduct",
+        "NaturalSpanProduct",
+        "LongitudinalFreeStrainPair"
+      ],
+      "R_COPIED_ORDER": [
+        "PreparedReferenceProduct",
+        "OrientationalOrderProduct"
+      ],
+      "R_COPIED_ANISOTROPY": [
+        "OrientationalOrderProduct",
+        "LongitudinalMaterialProduct"
+      ],
+      "R_COPIED_NATURAL_SPAN": [
+        "LongitudinalMaterialProduct",
+        "NaturalSpanProduct"
+      ],
+      "R_PRODUCT_PRESERVATION": [
+        "ConditionedNominalBilayer",
+        "PreparedReferenceProduct",
+        "OrientationalOrderProduct",
+        "LongitudinalMaterialProduct",
+        "NaturalSpanProduct",
+        "LongitudinalFreeStrainPair"
+      ],
+      "R_EXIT_FREE_STRAINS": [
+        "NaturalSpanProduct",
+        "LongitudinalFreeStrainPair"
+      ],
+      "R_LOCAL_CONSTITUTIVE_LAWS": [
+        "LongitudinalFreeStrainPair",
+        "LocalElasticPolynomialData"
+      ],
+      "R_SECTION_INTEGRATION": [
+        "LocalElasticPolynomialData",
+        "SectionEnergyAndResultants"
+      ],
+      "R_UNLOADED_EQUILIBRIUM": [
+        "SectionEnergyAndResultants",
+        "UnloadedSectionState"
+      ],
+      "R_EFFECTIVE_CURVATURE": [
+        "UnloadedSectionState",
+        "EffectiveBilayerCurvature"
+      ],
+      "R_BEAM_READOUT": [
+        "EffectiveBilayerCurvature",
+        "ClampedBeamPolynomial",
+        "EndTangentDeflection"
+      ],
+      "R_CHILD_PREDICATES": [
+        "LongitudinalFreeStrainPair",
+        "LocalElasticPolynomialData",
+        "SectionEnergyAndResultants",
+        "UnloadedSectionState",
+        "EffectiveBilayerCurvature",
+        "ClampedBeamPolynomial",
+        "EndTangentDeflection"
+      ],
+      "R_ENDPOINT_DIRECTION_TEST": [
+        "NaturalSpanProduct",
+        "LongitudinalFreeStrainPair",
+        "UnloadedSectionState",
+        "EffectiveBilayerCurvature",
+        "ClampedBeamPolynomial",
+        "EndTangentDeflection"
+      ],
+      "R_EXACT_RESTORATION": [
+        "NaturalSpanProduct",
+        "LongitudinalFreeStrainPair",
+        "LocalElasticPolynomialData",
+        "SectionEnergyAndResultants",
+        "UnloadedSectionState",
+        "EffectiveBilayerCurvature",
+        "ClampedBeamPolynomial",
+        "EndTangentDeflection"
+      ]
+    },
+    "gaps": [],
+    "path": [
+      "condition_reference_and_geometry",
+      "enter_donor_material_block",
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span",
+      "return_bilayer_free_strains",
+      "local_elastic_polynomials",
+      "integrate_rectangular_section",
+      "solve_unloaded_section",
+      "identify_timoshenko_kernel",
+      "clamped_beam_kinematics",
+      "read_end_tangent"
+    ]
+  },
+  "gaps": [
+    {
+      "id": "G_HYBRID_PHYSICAL_APPLICABILITY",
+      "missing_relation": "Empirical support that the prepared aligned LCE retains the copied normalized longitudinal response and the stipulated constant axial modulus in the wet 294.15–313.15 K environment, while remaining perfectly bonded to HLP at the nominal microscale.",
+      "scale_ids": [
+        "S_BATH",
+        "s_preparation",
+        "s_chain",
+        "S_LAYER",
+        "S_SECTION"
+      ],
+      "attempted_completion": "The exact experiment explicitly declares wet-environment applicability, alignment, perfect bonding and the matched quadratic axial law. These close the conditional mathematical model and do not require calibration for mathematical acceptance. They remain indispensable, unsupported physical assumptions for a realizable hybrid; coordinate and section proofs do not establish them experimentally.",
+      "search_query": "\"RM257\" \"EDDET\" liquid crystal elastomer water equilibrium thermal contraction tensile modulus 21 40 C pNIPAM bonded bilayer interface adhesion",
+      "blocking": false
+    },
+    {
+      "id": "G_DONOR_AMPLITUDE_CALIBRATION",
+      "missing_relation": "A source-calibrated numerical Q_A and documentation connecting that amplitude to the prepared wet hybrid material.",
+      "scale_ids": [
+        "s_preparation",
+        "s_order",
+        "s_chain"
+      ],
+      "attempted_completion": "Keep Q_A symbolic within the exact specified amplitude condition. Q_A=0.01 proves nonemptiness and is not represented as a measured value. No numerical calibration is needed for the requested conditional sign test or restoration theorem.",
+      "search_query": "\"10.1007/s10483-025-3328-7\" supplementary UMAT Q0 initial order parameter reference normalization equations 3 5",
+      "blocking": false
+    }
+  ]
+}

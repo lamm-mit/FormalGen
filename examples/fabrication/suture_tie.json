@@ -1,0 +1,197 @@
+{
+  "mutation": "examples/mutations/suture_tie",
+  "information": {
+    "parameters": {
+      "N_hier": 2,
+      "E_s_ref": 630000,
+      "E_s_spread": 20000,
+      "E_t_ref": 2000000000,
+      "E_t_spread": 90000000,
+      "f_v_ref": 0.92,
+      "theta_deg_ref": 21.8,
+      "w_report": 0.0005,
+      "strain_rate_ref": 0.05,
+      "n_rep": 3,
+      "E_J_exp": 311790000,
+      "E_J_exp_sd": 23370000,
+      "E_s": 630000,
+      "E_t": 2000000000.0,
+      "nu_s": 0.3,
+      "nu_t": 0.3,
+      "t_z": 0.0006,
+      "A_ref": 1.2e-05,
+      "L_ref": 0.04,
+      "A_a": 1.2e-06,
+      "E_a": 3500000000.0,
+      "xi_a": 20000000.0,
+      "omega": 1,
+      "epsilon0": 0.005,
+      "epsilon": 0.001
+    },
+    "inputs": {
+      "f": 0.8,
+      "s": 0.6,
+      "c": 0.8,
+      "h_2": 0.0005
+    },
+    "input": "epsilon",
+    "output": "W_added",
+    "samples": [
+      0.0001,
+      0.0002,
+      0.0003,
+      0.0004,
+      0.0005,
+      0.0006,
+      0.0007,
+      0.0008,
+      0.0009,
+      0.001
+    ],
+    "variants": {
+      "parent": {
+        "A_a": 0
+      },
+      "child": {}
+    },
+    "variant_labels": {
+      "parent": "Tie removed",
+      "child": "Tie attached"
+    },
+    "tolerance": 1e-12,
+    "input_label": "Strain amplitude (1)",
+    "output_label": "Added cycle work (J)",
+    "material_parameters": [
+      "E_a",
+      "xi_a"
+    ],
+    "realization_requirements": [
+      "The 3.5 GPa modulus is a guide value. The viscosity of 20 MPa s is assumed at 1 rad/s.",
+      "The supplied parent joint must retain the source geometry, elastic response and boundary conditions.",
+      "Measure cyclic response, clamp compliance and tie tension. Added volume is permitted; no toughness claim is made."
+    ],
+    "fabrication_interface": {
+      "family": "strip",
+      "geometry": {
+        "L_mm": "1000*L_ref",
+        "w_mm": "1000*A_a/t_z"
+      },
+      "geometry_bindings": {
+        "L_ref": "L_mm/1000"
+      },
+      "regions": [
+        {
+          "thickness_mm": "1000*t_z",
+          "bindings": {
+            "A_a": "w_mm*h_mm/1000000",
+            "E_a": "E_MPa*1000000",
+            "xi_a": "viscosity"
+          },
+          "derived": {
+            "h_mm": "passes*layer_height_mm",
+            "E_MPa": "rho*E_bulk"
+          }
+        }
+      ]
+    }
+  },
+  "materials": {
+    "PLA": {
+      "id": "PLA",
+      "process_classes": [
+        "fff_multi_material",
+        "fff_single_material"
+      ],
+      "material_class": "thermoplastic",
+      "properties": {
+        "E_bulk": {
+          "value": 3500.0,
+          "units": "MPa",
+          "source": "ct_source",
+          "citation": "CT/gh_scripts/__pycache__/test_parity.py:86 (E=3500)",
+          "sign": "positive"
+        },
+        "viscosity": {
+          "value": 20000000.0,
+          "units": "Pa*s",
+          "source": "Illustrative Kelvin-Voigt coefficient, no measurement"
+        }
+      },
+      "process_window": {
+        "nozzle_temp_c": [
+          195.0,
+          220.0
+        ],
+        "bed_temp_c": 55.0,
+        "speed_mm_s": [
+          30.0,
+          60.0
+        ],
+        "source": "ct_source",
+        "citation": "CT/gh_scripts/__pycache__/test_parity.py:86 (v_min=30;v_max=60;T_min=195;T_max=220;T_bed=55)",
+        "rho": [
+          1,
+          1
+        ],
+        "layer_height_mm": [
+          0.3,
+          0.3
+        ],
+        "raster_deg": [
+          0,
+          0
+        ]
+      },
+      "notes": "Thermally active (high CTE) layer of the paper's Case I and Case III.",
+      "status": "Guide modulus and assumed cyclic viscosity. Printed tie requires calibration.",
+      "description": "PLA exterior tie"
+    }
+  },
+  "process": {
+    "class": "fff_single_material",
+    "machine": {
+      "center_x": 128,
+      "center_y": 128,
+      "retract_mm": 0.8,
+      "clearance_mm": 10,
+      "lift_mm": 0.5,
+      "travel_mm_min": 6000,
+      "z_mm_min": 600,
+      "retract_mm_min": 1800,
+      "park_mm": 100,
+      "filament_mm": 1.75,
+      "citation": "M0 machine policy",
+      "tool_lift_mm": 3,
+      "header": "; Exterior tie for the suture mutation\n; Geometry program, cyclic material calibration and commissioning remain open\n"
+    },
+    "operations": [
+      {
+        "material": "PLA",
+        "tool": 0,
+        "annotations": {
+          "layer_height_mm": 0.3,
+          "bead_width_mm": 0.4,
+          "rho": 1,
+          "raster_deg": 0,
+          "v_mm_s": 45.0,
+          "T_c": 207.5,
+          "bed_c": 55.0
+        }
+      }
+    ],
+    "required_windows": [
+      "speed_mm_s",
+      "nozzle_temp_c",
+      "bed_temp_c",
+      "rho",
+      "layer_height_mm",
+      "raster_deg"
+    ],
+    "compiler": "formalgen.printers.bambu_x1c",
+    "manual_steps": [
+      "Supply the parent two-level suture joint with the frozen geometry and constituent properties. This program prints only the exterior tie.",
+      "Clamp the 40 mm tie and the parent joint between common nonrotating rigid plates. Preserve the parent restraint and prevent lateral coupling.",
+      "Set mean axial strain to 0.005 and angular frequency to 1 rad/s. Measure the printed tie modulus and viscosity before using the predicted cycle work."
+    ]
+  }
+}

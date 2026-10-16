@@ -1,0 +1,4187 @@
+{
+  "candidate": {
+    "maps": [
+      {
+        "name": "prepare_reference",
+        "src": "ThermalGeometryInput",
+        "dst": "PreparedReferenceProduct",
+        "assignments": {
+          "T": "T",
+          "R": "R",
+          "r": "sqrt(2)*d/2",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "R**2 + d**2/2 + sqrt(2)*R*d*s_beta",
+          "D0_xx": "(R + sqrt(2)*d*s_beta/2)**2/(R**2 + d**2/2 + sqrt(2)*R*d*s_beta)",
+          "D0_xy": "(R + sqrt(2)*d*s_beta/2)*sqrt(2)*d*c_beta/(2*(R**2 + d**2/2 + sqrt(2)*R*d*s_beta))",
+          "D0_yy": "d**2*c_beta**2/(2*(R**2 + d**2/2 + sqrt(2)*R*d*s_beta))"
+        },
+        "evidence": [
+          "e_preparation",
+          "e_alignment",
+          "e_conditioning",
+          "e_geometry",
+          "e_fourfold_kinematics",
+          "e_selected_idealization"
+        ]
+      },
+      {
+        "name": "equilibrated_order",
+        "src": "PreparedReferenceProduct",
+        "dst": "OrientationalOrderProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q_A*exp(-c_Q*exp(k_Q*(T - T_NI)))",
+          "Q_ref": "Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI)))"
+        },
+        "evidence": [
+          "e_order",
+          "e_fit",
+          "e_conditioning",
+          "e_reference_conversion"
+        ]
+      },
+      {
+        "name": "longitudinal_anisotropy",
+        "src": "OrientationalOrderProduct",
+        "dst": "LongitudinalMaterialProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "1 + 2*chi*Q",
+          "G_ref": "1 + 2*chi*Q_ref"
+        },
+        "evidence": [
+          "e_longitudinal_state",
+          "e_fit"
+        ]
+      },
+      {
+        "name": "reference_free_span",
+        "src": "LongitudinalMaterialProduct",
+        "dst": "NaturalSpanProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "G_parallel",
+          "G_ref": "G_ref",
+          "eta": "G_parallel/G_ref",
+          "L_free_sq": "L_ref_sq*G_parallel/G_ref"
+        },
+        "evidence": [
+          "e_free_contraction",
+          "e_reference_conversion",
+          "e_domain"
+        ]
+      },
+      {
+        "name": "four_strip_zero_load_balance",
+        "src": "NaturalSpanProduct",
+        "dst": "FourStripBalanceProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "G_parallel",
+          "G_ref": "G_ref",
+          "eta": "eta",
+          "L_free_sq": "L_free_sq",
+          "span0_sq": "L_free_sq",
+          "span1_sq": "L_free_sq",
+          "span2_sq": "L_free_sq",
+          "span3_sq": "L_free_sq",
+          "F0": "0",
+          "F1": "0",
+          "F2": "0",
+          "F3": "0",
+          "arm_sq": "(L_free_sq - (R - r)**2)*((R + r)**2 - L_free_sq)/(4*L_free_sq)"
+        },
+        "evidence": [
+          "e_equilibrium",
+          "e_free_contraction",
+          "e_fourfold_kinematics",
+          "e_geometry",
+          "e_domain",
+          "e_spring",
+          "e_selected_idealization"
+        ]
+      },
+      {
+        "name": "joint_metric_compatibility",
+        "src": "FourStripBalanceProduct",
+        "dst": "JointMetricCompatibilityProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "G_parallel",
+          "G_ref": "G_ref",
+          "eta": "eta",
+          "L_free_sq": "L_free_sq",
+          "span0_sq": "span0_sq",
+          "span1_sq": "span1_sq",
+          "span2_sq": "span2_sq",
+          "span3_sq": "span3_sq",
+          "F0": "F0",
+          "F1": "F1",
+          "F2": "F2",
+          "F3": "F3",
+          "arm_sq": "arm_sq",
+          "c_joint": "(L_ref_sq - span0_sq)/(2*R*r) - s_beta"
+        },
+        "evidence": [
+          "e_geometry",
+          "e_fourfold_kinematics",
+          "e_compatibility",
+          "e_domain"
+        ]
+      },
+      {
+        "name": "derive_joint_elastic_reference",
+        "src": "JointMetricCompatibilityProduct",
+        "dst": "JointElasticReferenceProduct",
+        "assignments": {
+          "R": "R",
+          "r": "r",
+          "c_beta": "c_beta",
+          "s_beta": "s_beta",
+          "L_ref_sq": "L_ref_sq",
+          "D0_xx": "D0_xx",
+          "D0_xy": "D0_xy",
+          "D0_yy": "D0_yy",
+          "Q": "Q",
+          "Q_ref": "Q_ref",
+          "G_parallel": "G_parallel",
+          "G_ref": "G_ref",
+          "eta": "eta",
+          "L_free_sq": "L_free_sq",
+          "span0_sq": "span0_sq",
+          "span1_sq": "span1_sq",
+          "span2_sq": "span2_sq",
+          "span3_sq": "span3_sq",
+          "F0": "F0",
+          "F1": "F1",
+          "F2": "F2",
+          "F3": "F3",
+          "arm_sq": "arm_sq",
+          "c_joint": "c_joint",
+          "L_r": "sqrt(L_ref_sq)",
+          "ell_f": "sqrt(L_free_sq)",
+          "V_r": "A_r*sqrt(L_ref_sq)",
+          "a_f": "sqrt(arm_sq)",
+          "k_l": "M*A_r*sqrt(L_ref_sq)/L_free_sq",
+          "K_a": "4*M*A_r*sqrt(L_ref_sq)*arm_sq/L_free_sq",
+          "h_star": "L_ref_sq/B",
+          "l_star": "sqrt(L_ref_sq/B)",
+          "a_star_sq": "(L_ref_sq/B - (R - r)**2)*((R + r)**2 - L_ref_sq)/(4*L_ref_sq)",
+          "a_star": "sqrt((L_ref_sq/B - (R - r)**2)*((R + r)**2 - L_ref_sq)/(4*L_ref_sq))",
+          "K_star": "M*A_r*(L_ref_sq/B - (R - r)**2)*((R + r)**2 - L_ref_sq)/(L_ref_sq*sqrt(L_ref_sq))",
+          "B_2": "(R*r*(L_ref_sq/B) + R**2*r**2)/((L_ref_sq/B)*sqrt(L_ref_sq/B))",
+          "g_strain": "r/sqrt(L_ref_sq/B)",
+          "g_remainder": "(R*r*(L_ref_sq/B) + R**2*r**2)/(2*(L_ref_sq/B)*sqrt(L_ref_sq/B)*sqrt((L_ref_sq/B - (R - r)**2)*((R + r)**2 - L_ref_sq)/(4*L_ref_sq)))",
+          "delta_star": "epsilon/(1 + r/sqrt(L_ref_sq/B) + (R*r*(L_ref_sq/B) + R**2*r**2)/(2*(L_ref_sq/B)*sqrt(L_ref_sq/B)*sqrt((L_ref_sq/B - (R - r)**2)*((R + r)**2 - L_ref_sq)/(4*L_ref_sq))))"
+        },
+        "evidence": [
+          "e_reference_conversion",
+          "e_metric_geometry",
+          "e_axial_choice",
+          "e_axial_force",
+          "e_joint_tangent",
+          "e_uniform_certificate",
+          "e_taylor_certificate"
+        ]
+      },
+      {
+        "name": "extract_reference_angle_and_size_spring",
+        "src": "JointElasticReferenceProduct",
+        "dst": "ThermoelasticJointTangent",
+        "assignments": {
+          "theta_free": "acos(c_beta) + pi/2 - acos(c_joint)",
+          "theta_cap": "3*pi/4",
+          "a_f": "a_f",
+          "k_l": "k_l",
+          "K_a": "K_a",
+          "K_star": "K_star",
+          "g_strain": "g_strain",
+          "g_remainder": "g_remainder",
+          "delta_star": "delta_star",
+          "k_s": "4*rho_s*K_star*delta_star/(3*pi)",
+          "F0": "F0",
+          "F1": "F1",
+          "F2": "F2",
+          "F3": "F3"
+        },
+        "evidence": [
+          "e_geometry",
+          "e_metric_geometry",
+          "e_reference_balance",
+          "e_uniform_certificate",
+          "e_taylor_certificate",
+          "e_source_spring",
+          "e_torsional_spring",
+          "e_frozen_contract"
+        ]
+      },
+      {
+        "name": "solve_static_spring_balance",
+        "src": "ThermoelasticJointTangent",
+        "dst": "LoadedJointSpringState",
+        "assignments": {
+          "theta_free": "theta_free",
+          "theta_cap": "theta_cap",
+          "a_f": "a_f",
+          "k_l": "k_l",
+          "K_a": "K_a",
+          "K_star": "K_star",
+          "g_strain": "g_strain",
+          "g_remainder": "g_remainder",
+          "delta_star": "delta_star",
+          "k_s": "k_s",
+          "F0": "F0",
+          "F1": "F1",
+          "F2": "F2",
+          "F3": "F3",
+          "theta_loaded": "K_a*theta_free/(K_a + k_s)",
+          "delta_loaded": "-k_s*theta_free/(K_a + k_s)",
+          "Delta_ell_inc": "a_f*k_s*theta_free/(K_a + k_s)",
+          "F_loaded0": "k_l*a_f*k_s*theta_free/(K_a + k_s)",
+          "F_loaded1": "k_l*a_f*k_s*theta_free/(K_a + k_s)",
+          "F_loaded2": "k_l*a_f*k_s*theta_free/(K_a + k_s)",
+          "F_loaded3": "k_l*a_f*k_s*theta_free/(K_a + k_s)",
+          "tau_a": "4*k_l*a_f**2*k_s*theta_free/(K_a + k_s)",
+          "tau_s": "k_s*K_a*theta_free/(K_a + k_s)",
+          "tau_s_rotor": "-k_s*K_a*theta_free/(K_a + k_s)",
+          "U_strip0": "k_l*(a_f*k_s*theta_free/(K_a + k_s))**2/2",
+          "U_strip1": "k_l*(a_f*k_s*theta_free/(K_a + k_s))**2/2",
+          "U_strip2": "k_l*(a_f*k_s*theta_free/(K_a + k_s))**2/2",
+          "U_strip3": "k_l*(a_f*k_s*theta_free/(K_a + k_s))**2/2",
+          "U_a_2": "4*k_l*(a_f*k_s*theta_free/(K_a + k_s))**2/2",
+          "U_s": "k_s*(K_a*theta_free/(K_a + k_s))**2/2",
+          "Pi_eq": "K_a*k_s*theta_free**2/(2*(K_a + k_s))",
+          "elastic_strain_bound": "g_strain*k_s*theta_free/(K_a + k_s)",
+          "relative_span_error_bound": "g_remainder*k_s*theta_free/(K_a + k_s)"
+        },
+        "evidence": [
+          "e_axial_choice",
+          "e_axial_force",
+          "e_joint_tangent",
+          "e_torsional_spring",
+          "e_static_equilibrium",
+          "e_taylor_certificate"
+        ]
+      },
+      {
+        "name": "read_loaded_angle",
+        "src": "LoadedJointSpringState",
+        "dst": "RotorAngleReadout",
+        "assignments": {
+          "theta": "theta_loaded"
+        },
+        "evidence": [
+          "e_static_equilibrium",
+          "e_frozen_contract"
+        ]
+      }
+    ],
+    "routes": [],
+    "path": [
+      "prepare_reference",
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span",
+      "four_strip_zero_load_balance",
+      "joint_metric_compatibility",
+      "derive_joint_elastic_reference",
+      "extract_reference_angle_and_size_spring",
+      "solve_static_spring_balance",
+      "read_loaded_angle"
+    ],
+    "physical_diagram": {
+      "components": [
+        {
+          "id": "temperature_boundary",
+          "name": "Prescribed common equilibrated material-temperature boundary",
+          "scale_ids": [
+            "s_order"
+          ],
+          "relation_ids": [
+            "r_order"
+          ]
+        },
+        {
+          "id": "strip0",
+          "name": "Conditioned longitudinal LCE strip 0",
+          "scale_ids": [
+            "s_preparation",
+            "s_order",
+            "s_chain",
+            "s_strip"
+          ],
+          "relation_ids": [
+            "r_preparation",
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction",
+            "r_reference_balance",
+            "r_axial_energy",
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage"
+          ]
+        },
+        {
+          "id": "strip1",
+          "name": "Conditioned longitudinal LCE strip 1",
+          "scale_ids": [
+            "s_preparation",
+            "s_order",
+            "s_chain",
+            "s_strip"
+          ],
+          "relation_ids": [
+            "r_preparation",
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction",
+            "r_reference_balance",
+            "r_axial_energy",
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage"
+          ]
+        },
+        {
+          "id": "strip2",
+          "name": "Conditioned longitudinal LCE strip 2",
+          "scale_ids": [
+            "s_preparation",
+            "s_order",
+            "s_chain",
+            "s_strip"
+          ],
+          "relation_ids": [
+            "r_preparation",
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction",
+            "r_reference_balance",
+            "r_axial_energy",
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage"
+          ]
+        },
+        {
+          "id": "strip3",
+          "name": "Conditioned longitudinal LCE strip 3",
+          "scale_ids": [
+            "s_preparation",
+            "s_order",
+            "s_chain",
+            "s_strip"
+          ],
+          "relation_ids": [
+            "r_preparation",
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction",
+            "r_reference_balance",
+            "r_axial_energy",
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage"
+          ]
+        },
+        {
+          "id": "base",
+          "name": "Fixed rigid base with four anchors and the spring angular reference",
+          "scale_ids": [
+            "s_joint",
+            "s_spring"
+          ],
+          "relation_ids": [
+            "r_preparation",
+            "r_joint_kinematics",
+            "r_spring"
+          ]
+        },
+        {
+          "id": "rotor",
+          "name": "Rigid square rotor sharing one angle among four strips and one spring",
+          "scale_ids": [
+            "s_joint",
+            "s_spring"
+          ],
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_reference_balance",
+            "r_reference_metric",
+            "r_theta_free",
+            "r_joint_tangent",
+            "r_reduced_balance",
+            "r_explicit_loaded_angle",
+            "r_loaded_wrench_and_storage",
+            "r_final_readout",
+            "r_uniform_reference_bounds",
+            "r_nonempty_domain"
+          ]
+        },
+        {
+          "id": "bearing",
+          "name": "Ideal central bearing fixing the rotation center",
+          "scale_ids": [
+            "s_joint"
+          ],
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_reference_balance",
+            "r_reduced_balance"
+          ]
+        },
+        {
+          "id": "return_spring",
+          "name": "Single thermally inactive torsional return spring with zero assembly rest angle",
+          "scale_ids": [
+            "s_spring",
+            "s_joint"
+          ],
+          "relation_ids": [
+            "r_spring",
+            "r_fixed_spring_specification",
+            "r_reduced_balance",
+            "r_loaded_wrench_and_storage"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "source": "temperature_boundary",
+          "target": "strip0",
+          "relation_ids": [
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction"
+          ],
+          "meaning": "The prescribed equilibrated material temperature changes strip 0's natural order, longitudinal metric and natural length."
+        },
+        {
+          "source": "temperature_boundary",
+          "target": "strip1",
+          "relation_ids": [
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction"
+          ],
+          "meaning": "Strip 1 receives the same material temperature and prepared-batch constitutive data."
+        },
+        {
+          "source": "temperature_boundary",
+          "target": "strip2",
+          "relation_ids": [
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction"
+          ],
+          "meaning": "Strip 2 receives the same material temperature and prepared-batch constitutive data."
+        },
+        {
+          "source": "temperature_boundary",
+          "target": "strip3",
+          "relation_ids": [
+            "r_order",
+            "r_longitudinal_anisotropy",
+            "r_free_contraction"
+          ],
+          "meaning": "Strip 3 receives the same material temperature and prepared-batch constitutive data."
+        },
+        {
+          "source": "base",
+          "target": "strip0",
+          "relation_ids": [
+            "r_preparation",
+            "r_joint_kinematics"
+          ],
+          "meaning": "The fixed anchor is (R,0), and the initial rotor anchor is (-r*s_beta,-r*c_beta). Their chord fixes the assembly length and strip-0 director dyad."
+        },
+        {
+          "source": "base",
+          "target": "strip1",
+          "relation_ids": [
+            "r_preparation",
+            "r_joint_kinematics"
+          ],
+          "meaning": "The fixed anchor is (0,R), and the initial rotor anchor is (r*c_beta,-r*s_beta). This is the first quarter-turn copy."
+        },
+        {
+          "source": "base",
+          "target": "strip2",
+          "relation_ids": [
+            "r_preparation",
+            "r_joint_kinematics"
+          ],
+          "meaning": "The fixed anchor is (-R,0), and the initial rotor anchor is (r*s_beta,r*c_beta). This opposite strip has the same apolar reference dyad as strip 0."
+        },
+        {
+          "source": "base",
+          "target": "strip3",
+          "relation_ids": [
+            "r_preparation",
+            "r_joint_kinematics"
+          ],
+          "meaning": "The fixed anchor is (0,-R), and the initial rotor anchor is (-r*c_beta,r*s_beta). The fourth quarter turn closes the finite four-strip arrangement."
+        },
+        {
+          "source": "rotor",
+          "target": "strip0",
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_joint_tangent",
+            "r_loaded_wrench_and_storage"
+          ],
+          "meaning": "The common loaded angle determines strip 0's incremental extension a_f*(theta_free-theta_loaded), relative to the exact natural reference. The frozen span0_sq is not relabelled as a loaded span."
+        },
+        {
+          "source": "rotor",
+          "target": "strip1",
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_joint_tangent",
+            "r_loaded_wrench_and_storage"
+          ],
+          "meaning": "The same rigid-rotor perturbation determines strip 1's incremental extension through its quarter-turn-related geometric Jacobian."
+        },
+        {
+          "source": "rotor",
+          "target": "strip2",
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_joint_tangent",
+            "r_loaded_wrench_and_storage"
+          ],
+          "meaning": "The same rotor coordinate determines strip 2's incremental extension; it is not an independently prescribed contraction."
+        },
+        {
+          "source": "rotor",
+          "target": "strip3",
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_joint_tangent",
+            "r_loaded_wrench_and_storage"
+          ],
+          "meaning": "The same rotor coordinate determines strip 3's incremental extension and completes the four-strip mechanical coupling."
+        },
+        {
+          "source": "strip0",
+          "target": "rotor",
+          "relation_ids": [
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage",
+            "r_reduced_balance"
+          ],
+          "meaning": "F_loaded0 follows from the local axial law and contributes positive reference-arm torque a_f*F_loaded0. Its energy remains separately represented by U_strip0."
+        },
+        {
+          "source": "strip1",
+          "target": "rotor",
+          "relation_ids": [
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage",
+            "r_reduced_balance"
+          ],
+          "meaning": "F_loaded1 acts in the quarter-turn-related reference direction and contributes the same-handed moment. U_strip1 retains its local elastic contribution."
+        },
+        {
+          "source": "strip2",
+          "target": "rotor",
+          "relation_ids": [
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage",
+            "r_reduced_balance"
+          ],
+          "meaning": "F_loaded2 cancels strip 0's planar force but adds to its moment. U_strip2 is retained separately."
+        },
+        {
+          "source": "strip3",
+          "target": "rotor",
+          "relation_ids": [
+            "r_axial_tangent",
+            "r_loaded_wrench_and_storage",
+            "r_reduced_balance"
+          ],
+          "meaning": "F_loaded3 cancels strip 1's planar force but adds to its moment. U_strip3 is retained separately."
+        },
+        {
+          "source": "base",
+          "target": "bearing",
+          "relation_ids": [
+            "r_joint_kinematics"
+          ],
+          "meaning": "The fixed base establishes the center and angular reference."
+        },
+        {
+          "source": "bearing",
+          "target": "rotor",
+          "relation_ids": [
+            "r_joint_kinematics",
+            "r_reduced_balance"
+          ],
+          "meaning": "The bearing suppresses other rigid-body motions and supplies no appreciable resisting torque in this idealization."
+        },
+        {
+          "source": "base",
+          "target": "return_spring",
+          "relation_ids": [
+            "r_spring",
+            "r_fixed_spring_specification"
+          ],
+          "meaning": "The spring is anchored to the fixed base with zero assembly rest angle. Its manufactured stiffness is fixed by geometry and fixed design data, not updated by temperature."
+        },
+        {
+          "source": "rotor",
+          "target": "return_spring",
+          "relation_ids": [
+            "r_spring",
+            "r_loaded_wrench_and_storage"
+          ],
+          "meaning": "The same theta_loaded twists the spring and sets its stored energy."
+        },
+        {
+          "source": "return_spring",
+          "target": "rotor",
+          "relation_ids": [
+            "r_spring",
+            "r_reduced_balance",
+            "r_loaded_wrench_and_storage",
+            "r_perturbation_certificate",
+            "r_heated_behavior",
+            "r_removal_and_reference_equilibrium"
+          ],
+          "meaning": "The spring supplies signed torque -k_s*theta_loaded, opposed by the sum of the four incremental strip moments."
+        },
+        {
+          "source": "return_spring",
+          "target": "base",
+          "relation_ids": [
+            "r_spring",
+            "r_loaded_wrench_and_storage"
+          ],
+          "meaning": "The fixed base receives the equal and opposite spring reaction. There is only one spring, not an additional copy of the source prototype's spring."
+        }
+      ]
+    },
+    "coverage": {
+      "r_preparation": [
+        "prepare_reference",
+        "PreparedReferenceProduct",
+        "JointElasticReferenceProduct"
+      ],
+      "r_order": [
+        "equilibrated_order"
+      ],
+      "r_longitudinal_anisotropy": [
+        "longitudinal_anisotropy"
+      ],
+      "r_free_contraction": [
+        "reference_free_span",
+        "derive_joint_elastic_reference"
+      ],
+      "r_joint_kinematics": [
+        "prepare_reference",
+        "four_strip_zero_load_balance",
+        "joint_metric_compatibility"
+      ],
+      "r_reference_balance": [
+        "four_strip_zero_load_balance",
+        "JointMetricCompatibilityProduct",
+        "extract_reference_angle_and_size_spring"
+      ],
+      "r_reference_metric": [
+        "four_strip_zero_load_balance",
+        "joint_metric_compatibility",
+        "derive_joint_elastic_reference"
+      ],
+      "r_theta_free": [
+        "extract_reference_angle_and_size_spring"
+      ],
+      "r_axial_energy": [
+        "derive_joint_elastic_reference",
+        "solve_static_spring_balance",
+        "LoadedJointSpringState"
+      ],
+      "r_axial_tangent": [
+        "derive_joint_elastic_reference",
+        "solve_static_spring_balance"
+      ],
+      "r_joint_tangent": [
+        "derive_joint_elastic_reference",
+        "ThermoelasticJointTangent",
+        "solve_static_spring_balance"
+      ],
+      "r_spring": [
+        "extract_reference_angle_and_size_spring",
+        "solve_static_spring_balance"
+      ],
+      "r_reduced_balance": [
+        "solve_static_spring_balance",
+        "LoadedJointSpringState"
+      ],
+      "r_explicit_loaded_angle": [
+        "solve_static_spring_balance"
+      ],
+      "r_loaded_wrench_and_storage": [
+        "solve_static_spring_balance",
+        "LoadedJointSpringState"
+      ],
+      "r_uniform_reference_bounds": [
+        "derive_joint_elastic_reference",
+        "JointElasticReferenceProduct"
+      ],
+      "r_fixed_spring_specification": [
+        "derive_joint_elastic_reference",
+        "extract_reference_angle_and_size_spring",
+        "ThermoelasticJointTangent"
+      ],
+      "r_perturbation_certificate": [
+        "derive_joint_elastic_reference",
+        "solve_static_spring_balance",
+        "LoadedJointSpringState"
+      ],
+      "r_heated_behavior": [
+        "equilibrated_order",
+        "reference_free_span",
+        "joint_metric_compatibility",
+        "extract_reference_angle_and_size_spring",
+        "solve_static_spring_balance",
+        "LoadedJointSpringState"
+      ],
+      "r_nonempty_domain": [
+        "ThermalGeometryInput",
+        "prepare_reference",
+        "derive_joint_elastic_reference",
+        "extract_reference_angle_and_size_spring",
+        "LoadedJointSpringState"
+      ],
+      "r_removal_and_reference_equilibrium": [
+        "equilibrated_order",
+        "reference_free_span",
+        "joint_metric_compatibility",
+        "extract_reference_angle_and_size_spring",
+        "solve_static_spring_balance",
+        "read_loaded_angle"
+      ],
+      "r_final_readout": [
+        "read_loaded_angle",
+        "RotorAngleReadout"
+      ]
+    },
+    "categorical_reasoning": {
+      "gate_status": {
+        "stage": "Mathematical-composition candidate on the supplied frozen interfaces.",
+        "parent": "lce_rotor, acba84c56e0ba968eb6468a6c7fc06e275064c28c2a3d4ae78673359d10244a1",
+        "operation": "The six required prefix maps are reproduced unchanged. Only the child occurrence of rotor_angle_readout is replaced, by four explicit maps passing through all three required new intermediate objects.",
+        "record_preservation": "No original object, parameter record or condition is rewritten. The original seven-map parent remains the comparison reference; the child does not redefine its terminal map.",
+        "verification_status": "The arguments below are symbolic construction and domain-preservation arguments, not a claim of executed Lean verification. No library write, attachment acceptance or completed behavior-review gate is claimed. No earlier failed attempt was supplied in previous or diagnostics.",
+        "attachment_status": "The supplied all-coordinate-carry attachment discrepancy is retained in gaps rather than silently resolved."
+      },
+      "observable_and_controls": "The terminal observable remains the static loaded rotor angle. Spring torque and stored energy are actual coordinates of LoadedJointSpringState before projection. Controls are the common equilibrated material temperature, frozen geometry and the manufacture-time spring-strength fraction rho_s. Q_A and the director pattern retain preparation memory. M and A_r supply the explicitly declared local axial law; neither is replaced by an arbitrary terminal rotor stiffness.",
+      "category": "For each fixed admissible shared-parameter tuple, use the frozen unit-labelled admissible sets as objects of Set and the displayed total assignment functions as morphisms. Their graphs also define a realization in Rel. The graph embedding preserves identities and composition; Cartesian products in Set provide parallel interfaces and give the usual product-of-sets monoidal structure on these relational graphs. Composition identifies the intermediate values and is literal substitution. This is static semantics, not a dynamical morphism or a differential-intertwining claim.",
+      "typed_spaces": {
+        "ThermalGeometryInput": "The unchanged 293.15–373.15 K thermal input and geometric controls, including the installation unit-circle sector and the frozen design certificate.",
+        "PreparedReferenceProduct": "Temperature and assembly geometry, squared reference length in m**2, and the dimensionless chord-aligned director dyad.",
+        "OrientationalOrderProduct": "The full declared order-port domain 0 < Q <= Q_ref < Q_A, with fixed geometric and alignment memory.",
+        "LongitudinalMaterialProduct": "The order ports and dimensionless longitudinal parameters constrained by the retained constitutive equalities.",
+        "NaturalSpanProduct": "Positive squared natural stretch eta and squared natural length, with the strict chord-admissibility bounds.",
+        "FourStripBalanceProduct": "Four separate unloaded squared spans, four unloaded axial resultants in N, and the positive squared reference moment arm.",
+        "JointMetricCompatibilityProduct": "The complete reference product with its finite-rotation dot-product coordinate and metric compatibility identities.",
+        "JointElasticReferenceProduct": "The complete raw reference plus positive lengths in m, reference volume in m**3, axial tangent in N/m, derived torsional tangents in N*m/rad, and the uniform perturbation certificate.",
+        "ThermoelasticJointTangent": "Nonredundant free-angle, angular-cap, axial-tangent, reference-arm, spring and error-bound ports. Its generic admissible domain is not claimed to consist entirely of images of the thermal prefix.",
+        "LoadedJointSpringState": "The common reduced equilibrium, with a distinct loaded angle, angular perturbation, incremental extension, four loaded forces, four local energies, actuator and spring torques, total energy and checked error bounds.",
+        "RotorAngleReadout": "The unchanged nonnegative angle-only static readout in rad."
+      },
+      "physical_derivation": {
+        "source_assessment": "Primary Eqs. (3)–(10) determine natural contraction and the unloaded geometric angle. Section 4.1 establishes the physical spring mechanism but does not supply its stiffness or an explicit finite-load scalar closure. The accepted additional one-dimensional energy therefore supplies the load law. Primary Eq. (1) is not imported as a tensor completion: the frozen longitudinal domain does not ensure positive transverse eigenvalues, and the printed tensor-normalization statements require separate interpretation.",
+        "local_axial_law": "With L_r = sqrt(L_ref_sq), ell_f = sqrt(L_free_sq) and V_r = A_r*L_r, the accepted energy is U_i = M*V_r*(ell/ell_f-1)**2/2. Differentiation at fixed temperature gives F_i = M*V_r*(ell-ell_f)/ell_f**2 and k_l = M*V_r/ell_f**2. Consequently k_l = M*A_r*sqrt(L_ref_sq)/L_free_sq. The equality k_l*ell_f**2 = M*V_r explicitly retains the reference-volume convention. Writing the extension as Delta_ell gives the same local energy k_l*Delta_ell**2/2; this is why the coefficient and extension suffice downstream.",
+        "four_strip_tangent": "The exact chord geometry has reference angular Jacobian -a_f, with a_f = sqrt(arm_sq). The second angular derivative of the four-strip generating energy at the unloaded state is 4*(k_l*a_f**2 + F_ref*ell_second_derivative). The geometric-stiffness contribution vanishes because F_ref = 0. Thus K_a = 4*k_l*arm_sq is the derived four-strip joint tangent. It is an assembly property obtained from local material stiffness and geometry, not an intrinsic material modulus or freely adjustable rotor stiffness.",
+        "reduced_energy_and_solution": "For an independent trial angle at fixed temperature, the selected quadratic energy is Pi = K_a*(theta-theta_free)**2/2 + k_s*theta**2/2. Its derivative is (K_a+k_s)*theta-K_a*theta_free, and its second derivative is K_a+k_s > 0. Solving this affine balance derives theta_loaded = K_a*theta_free/(K_a+k_s). Completing the square gives Pi = (K_a+k_s)*(theta-theta_loaded)**2/2 + K_a*k_s*theta_free**2/(2*(K_a+k_s)). The assigned Pi_eq is therefore the sum of the assigned actuator and spring energies at the unique reduced equilibrium.",
+        "loaded_local_quantities": "The linearized extension is -a_f*delta_loaded. Each loaded force is k_l times that extension, and each U_stripi is k_l times its squared extension divided by two. Their four reference-arm moments sum to tau_a. The spring law independently gives tau_s = k_s*theta_loaded and signed rotor torque -tau_s. The relation K_a = 4*k_l*a_f**2 makes their common torque balance exact. The unchanged F0 through F3 remain zero-load reference coordinates throughout.",
+        "fixed_spring": "K_star, g_strain, g_remainder and delta_star depend only on R, r, L_ref_sq, B and fixed material/design parameters. They do not depend on Q, Q_ref, eta or L_free_sq. Consequently the assigned k_s is fixed for a manufactured design even though K_a varies with the thermal natural state. The source prototype's spring is represented by this one explicit finite-load branch, not counted a second time."
+      },
+      "domain_preservation": [
+        {
+          "map": "prepare_reference",
+          "argument": "Positive d and R with d**2 < 2*R**2 give 0 < r < R. For the proof, put A = R+r*s_beta and C = r*c_beta. The unit-circle condition gives L_ref_sq = A**2+C**2 > 0. The assigned dyad has entries A**2/L_ref_sq, A*C/L_ref_sq and C**2/L_ref_sq, hence nonnegative entries, unit trace and zero determinant. The diagonal entries are at most one; 2*A*C <= A**2+C**2 bounds the off-diagonal entry. Substituting r = sqrt(2)*d/2 converts the original input certificate into the unchanged target certificate."
+        },
+        {
+          "map": "equilibrated_order",
+          "argument": "Both double-exponential factors are strictly between zero and one. Therefore Q and Q_ref are positive and Q_ref < Q_A. Since T >= T_r and k_Q > 0, the current inner exponential is no smaller, so Q <= Q_ref. The exponential arguments are dimensionless. All geometric and alignment conditions are carried identically."
+        },
+        {
+          "map": "longitudinal_anisotropy",
+          "argument": "On the entire declared order-port domain, positive chi gives 1 < G_parallel <= G_ref < B. Both constitutive equalities hold by assignment, and all other conditions are inherited. No restriction to the preceding map's image is used."
+        },
+        {
+          "map": "reference_free_span",
+          "argument": "G_ref > 0 makes the ratio defined. The order bounds give 1/B < eta <= 1. Multiplication by the frozen reference-length certificate gives L_free_sq > (R-r)**2. Also L_free_sq <= L_ref_sq. The installation sector implies s_beta < 1, so L_ref_sq < (R+r)**2. Thus the strict upper chord bound also holds."
+        },
+        {
+          "map": "four_strip_zero_load_balance",
+          "argument": "Both numerator factors and the denominator in arm_sq are positive. Expanding their product gives 4*R**2*r**2-(R**2+r**2-L_free_sq)**2, establishing the target moment-arm identity. The four assigned natural spans and four zero reference resultants satisfy the equal-force, planar-force and reference-moment constraints. This is the retained unloaded equilibrium, not the loaded balance."
+        },
+        {
+          "map": "joint_metric_compatibility",
+          "argument": "Since span0_sq <= L_ref_sq, the assignment gives c_joint >= -s_beta. Expanding the initial metric gives the equivalent expression (R**2+r**2-span0_sq)/(2*R*r). The strict chord bounds then yield -1 < c_joint < 1. Substituting span0_sq = eta*L_ref_sq proves the compatibility identity. Combining the dot-product expression with the inherited arm identity proves arm_sq*span0_sq = R**2*r**2*(1-c_joint**2)."
+        },
+        {
+          "map": "derive_joint_elastic_reference",
+          "argument": "Let H_r = L_ref_sq and H = L_free_sq for this proof only. The full source domain gives (R-r)**2 < H_r/B < H <= H_r < (R+r)**2. Every square-root argument is therefore strictly positive: H_r, H, arm_sq, H_r/B and the factored expression for a_star_sq. Their roots use the positive branch and halve the SI exponents. The factored arm formula bounds arm_sq below by a_star_sq: lower-bound both positive numerator factors and upper-bound its denominator by 4*H_r. Also k_l*L_r = M*A_r*H_r/H >= M*A_r. These two inequalities imply K_star <= K_a. The B_2 assignment is the common-denominator form of R*r/l_star + R**2*r**2/(h_star*l_star), and l_star**2 = h_star proves its cubic defining identity. The g assignments satisfy their defining equalities. Their positivity gives delta_star > 0; multiplying its definition proves the epsilon identity and each of the two required upper bounds. All raw reference fields are identity carries."
+        },
+        {
+          "map": "extract_reference_angle_and_size_spring",
+          "argument": "The installation pair selects beta = acos(c_beta) in [0,pi/4), with acos(-s_beta) = pi/2+beta. Since c_joint >= -s_beta and acos decreases, theta_free >= 0. Since c_joint < 1, its acos is positive, giving theta_free < beta+pi/2 < 3*pi/4. No trigonometric function is evaluated on an acos result. The source identities a_f**2 = arm_sq and K_a = 4*k_l*arm_sq prove the retained tangent identity. Positive pi and 0 <= rho_s <= 1 give k_s >= 0 and its exact sizing equality. Finally, equal reference forces and arm_sq*(F0+F1+F2+F3)**2 = 0 with arm_sq > 0 imply all four carried reference forces are zero."
+        },
+        {
+          "map": "solve_static_spring_balance",
+          "argument": "Put D = K_a+k_s and q = k_s*theta_free/D for the proof. D > 0 and q >= 0. The assignments give theta_loaded = theta_free-q, delta_loaded = -q and a nonnegative theta_loaded. The sizing relation and source bounds yield k_s*theta_free <= k_s*theta_cap = rho_s*K_star*delta_star <= K_star*delta_star <= D*delta_star, hence q <= delta_star. This proves the angular and error-bound target inequalities. The four identical force assignments give the planar-force invariant. Substitution of K_a = 4*k_l*a_f**2 proves both actuator-torque identities and tau_a = tau_s. Each local energy satisfies its quadratic law; summing four proves the actuator-energy identities. Algebraic substitution proves Pi_eq = U_a_2+U_s and 2*D*Pi_eq = K_a*k_s*theta_free**2. Every energy and unsigned force or torque is nonnegative; tau_s_rotor is nonpositive. These arguments use the entire generic ThermoelasticJointTangent domain, not only inputs having theta_cap = 3*pi/4."
+        },
+        {
+          "map": "read_loaded_angle",
+          "argument": "The source already guarantees theta_loaded >= 0, so the identity projection preserves exactly the unchanged terminal domain."
+        }
+      ],
+      "perturbation_certificate": "On the exact geometric segment from zero angle to theta_free, the chord is at least l_star. The moving rotor attachment has speed r per unit angle, bounding the chord-speed magnitude by r. Differentiating the exact chord law bounds the magnitude of its second angular derivative by B_2. The derived solution lies on this segment. Hence its exact elastic-strain magnitude is at most g_strain*q, and its span Taylor remainder is at most B_2*q**2/2. Since a_f >= a_star, the latter is at most (g_remainder*q)*a_f*q. The assigned two bounds are therefore at most epsilon. At q = 0 these remainder inequalities hold without dividing by q. This is a checked perturbation certificate, not an assertion that the linearized loaded span equals the exact nonlinear chord.",
+      "literal_substitution_composition": {
+        "locality": "Every assignment reads only local source fields and the frozen shared parameters. Every target field is assigned exactly once. There are no target-to-target assignment dependencies, implicit equilibrium roots, new function symbols or added domain restrictions.",
+        "thermal_reference": "Substitution through the unchanged prefix gives eta = (1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1+2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))). With r = sqrt(2)*d/2 and H_r = R**2+d**2/2+sqrt(2)*R*d*s_beta, it gives H = H_r*eta and c_joint = (H_r-H)/(2*R*r)-s_beta.",
+        "exact_old_angle": "The next angle-bearing map assigns theta_free = acos(c_beta)+pi/2-acos(c_joint), exactly the old terminal expression, without linearizing that angle.",
+        "loaded_angle": "The replacement then substitutes the physically derived K_a and manufactured k_s into theta_loaded = K_a*theta_free/(K_a+k_s), and the terminal projection assigns theta = theta_loaded.",
+        "eliminated_ratio_check": "For proof abbreviations H_r and H just defined, algebra gives K_star/K_a = eta**2*(H_r/B-(R-r)**2)*((R+r)**2-H_r)/((H-(R-r)**2)*((R+r)**2-H)). Thus the same composite can be written theta_free/(1+4*rho_s*delta_star*(K_star/K_a)/(3*pi)). All factors in the additional denominator term are nonnegative and its geometric denominators are positive. M and A_r cancel from this angle ratio only because the accepted spring specification scales k_s with K_star; they remain in the actual force, torque and energy coordinates.",
+        "preservation_claim": "The composed functional graph implements the unchanged thermal and unloaded-reference mechanism, the declared local axial-energy coefficient, the derived four-strip tangent, the fixed spring law and the unique common equilibrium of the reduced quadratic model. It preserves the original angle graph exactly at spring removal. It does not identify this reduced graph with the full nonlinear finite-deformation device equilibrium.",
+        "routes": "There is no independently supplied unconditional parallel child path to declare equal. Parent equality holds at the physical removal boundary, not throughout the spring-loaded domain, so no unconditional route is fabricated."
+      },
+      "behavior_obligations_bound_to_coordinates": [
+        {
+          "obligation": "Well-defined nonnegative loaded readout",
+          "coordinates": [
+            "LoadedJointSpringState.theta_loaded",
+            "RotorAngleReadout.theta"
+          ],
+          "symbolic_basis": "K_a+k_s > 0 and K_a*theta_free >= 0 prove theta_loaded >= 0, which the final map projects unchanged."
+        },
+        {
+          "obligation": "Common loaded torque balance",
+          "coordinates": [
+            "LoadedJointSpringState.F_loaded0",
+            "LoadedJointSpringState.F_loaded1",
+            "LoadedJointSpringState.F_loaded2",
+            "LoadedJointSpringState.F_loaded3",
+            "LoadedJointSpringState.tau_a",
+            "LoadedJointSpringState.tau_s",
+            "LoadedJointSpringState.tau_s_rotor"
+          ],
+          "symbolic_basis": "The four local axial laws and K_a = 4*k_l*a_f**2 give tau_a = K_a*(theta_free-theta_loaded) = k_s*theta_loaded = tau_s. The spring's signed torque is -tau_s. The zero-reference-force equations are not imposed on these loaded forces."
+        },
+        {
+          "obligation": "Positive storage and opposing torque at admissible heating",
+          "coordinates": [
+            "ThermoelasticJointTangent.theta_free",
+            "LoadedJointSpringState.theta_loaded",
+            "LoadedJointSpringState.F_loaded0",
+            "LoadedJointSpringState.U_s",
+            "LoadedJointSpringState.tau_s",
+            "LoadedJointSpringState.tau_s_rotor"
+          ],
+          "symbolic_basis": "For T > T_r on the root path, positivity of c_Q and k_Q gives Q < Q_ref; positive chi gives eta < 1. Compatibility then gives c_joint > -s_beta, hence theta_free > 0. If rho_s > 0, the sizing expression gives k_s > 0. Therefore 0 < theta_loaded < theta_free, all four F_loadedi are positive, tau_s > 0, tau_s_rotor < 0 and U_s > 0. These are consequences, not added source assumptions."
+        },
+        {
+          "obligation": "Nonempty compatible heated domain",
+          "coordinates": [
+            "ThermalGeometryInput",
+            "JointElasticReferenceProduct",
+            "ThermoelasticJointTangent",
+            "LoadedJointSpringState"
+          ],
+          "symbolic_basis": "For any fixed Q_A > 0, B > 1. Choose R > 0, c_beta = 1, s_beta = 0, r = R*(1-1/(2*B)) and d = sqrt(2)*r. Then 0 < r < R and H_r = R**2+r**2 > B*(R-r)**2 = R**2/(4*B), proving the frozen root certificate. Choose positive M and A_r, epsilon = epsilon_lin/2, rho_s = 1/2 and T_h = (T_r+T_max)/2. The original interval bounds place T_h strictly above T_r and below T_max. The displayed maps construct all remaining coordinates, with positive K_star, delta_star and k_s. No output positivity is assumed in this witness."
+        },
+        {
+          "obligation": "Exact frozen-parent recovery at removal",
+          "coordinates": [
+            "ThermoelasticJointTangent.k_s",
+            "LoadedJointSpringState.theta_free",
+            "LoadedJointSpringState.theta_loaded",
+            "RotorAngleReadout.theta"
+          ],
+          "symbolic_basis": "The sizing factors other than rho_s are positive, so k_s = 0 exactly when rho_s = 0. At this boundary the denominator is K_a > 0 and theta_loaded = theta_free = acos(c_beta)+pi/2-acos(c_joint). Together with the unchanged six-map prefix this is exactly the frozen parent output on its entire source domain. All added loaded forces, spring torque and spring storage vanish."
+        },
+        {
+          "obligation": "Zero-angle assembly-temperature equilibrium",
+          "coordinates": [
+            "ThermalGeometryInput.T",
+            "NaturalSpanProduct.eta",
+            "JointMetricCompatibilityProduct.c_joint",
+            "LoadedJointSpringState.theta_free",
+            "LoadedJointSpringState.theta_loaded",
+            "RotorAngleReadout.theta"
+          ],
+          "symbolic_basis": "At T = T_r the two order expressions coincide, so eta = 1 and c_joint = -s_beta. The installation-sector identity gives theta_free = 0. The derived loaded formula then gives theta_loaded = 0 for every admitted spring. This is a static equilibrium statement, not a return trajectory."
+        }
+      ],
+      "physical_diagram_and_scale_transitions": "The physical mechanism combines parallel thermal/material and programmed-geometric contributions. Preparation fixes the longitudinal director memory; the empirical order law supplies the chain-scale natural metric; reference conversion supplies natural strip length; exact finite geometry supplies the unloaded angle and moment arm. The local axial energy then supplies four material tangents whose geometric reduction gives one actuator torsional tangent. Four distinct force and energy coordinates retain the finite constituent hierarchy. The only assembly reduction is the explicitly derived four-strip energy sum, not an additional microscopic homogenization claim. Rotor displacement changes all strip extensions and the spring reaction simultaneously. The sequential maps are an elimination order for those coupled static constraints, not physical solver components or a feed-forward actuation sequence.",
+      "nonredundant_interface_scope": "JointElasticReferenceProduct retains the complete raw reference and its defining equalities. Angle extraction then consumes the redundant metric coordinates and retains their energetic consequences in the frozen compact interface. This projection is not injective and is not claimed to preserve every raw coordinate downstream. It does preserve the data required by the reduced local laws and balance. The downstream generic port domain need not be the image of the thermal geometry map; its own invariants suffice for the reduced solver's totality.",
+      "scientific_scope": "The original temperature interval and Q_A domain remain unchanged. The full free rotation may be finite; only the load-induced perturbation is reduced quadratically. The modulus convention, local strain regime, ideal bearing, straight axial strips, rigid geometry, inactive interference and Hookean spring stroke are declared physical assumptions. Mathematical consistency does not establish their experimental validity. Temperature is prescribed material temperature, so heater dynamics are not a missing stage of this static goal. The robot ratchet, actuator power comparisons and biological motivation are separate applications or background. Static energy minimization does not prove damping, return speed, autonomous cycling or asymptotic recovery, and the already-published spring mechanism is not claimed as novel."
+    },
+    "gaps": [
+      {
+        "subject": "Q_A_calibration",
+        "reason": "The source does not numerically specify Q_A. The positive symbolic parameter and exact assembly-reference ratio close the present mechanism, but do not uniquely reproduce a measured temperature-angle curve. Targeted follow-up: obtain the supplementary UMAT or constitutive definitions for DOI 10.1007/s10483-025-3328-7, specifically Q0 and the Eq. (3)/Eq. (5) length-reference convention.",
+        "kind": "numerical_condition"
+      },
+      {
+        "subject": "conditional_axial_law_validation",
+        "reason": "The accepted reference-volume quadratic law supplies the required force-extension relation explicitly. The primary paper does not measure its constant M or establish epsilon_lin over the complete frozen temperature interval. These remain symbolic constitutive data. Testing this approximation requires temperature-resolved axial force-extension data for the prepared strips, with their length and area references translated into the declared convention; another material's fitted modulus must not be transferred.",
+        "kind": "numerical_condition"
+      },
+      {
+        "subject": "spring_hardware_realization",
+        "reason": "The fixed sizing law closes the symbolic spring specification. Realizing it with a particular spring requires torque-angle, rest-angle and thermal-dependence measurements over the admitted stroke. The unspecified commercial spring in the source is not assigned an invented stiffness or presumed full-stroke linearity.",
+        "kind": "numerical_condition"
+      },
+      {
+        "subject": "mathematical_reference",
+        "reason": "The literal all-coordinate-carry issue is resolved by the independently reviewed and explicitly adopted interface refinement in lce_return/interface_refinement_applied.json. All generated assignments and mathematical definitions remain unchanged. Full Lean, source-composition, attachment and behavior verification remain pending.",
+        "kind": "scope_note"
+      },
+      {
+        "subject": "verification_and_library_gates",
+        "reason": "This response supplies the mathematical-composition candidate and symbolic proof arguments only. Complete Lean verification has not been executed, and no main-library retention or attachment operation has been performed. After successful composition verification and resolution of the attachment discrepancy, retain the accepted child in the main library before mutation behavior review and Lean behavior verification. The six obligations above are bound to actual child coordinates but are not represented as already accepted formal verification results.",
+        "kind": "scope_note"
+      }
+    ],
+    "objects": [
+      {
+        "name": "ThermalGeometryInput",
+        "scale": "Equilibrated temperature control and four-strip joint design",
+        "fields": {
+          "T": "K",
+          "R": "m",
+          "d": "m",
+          "c_beta": "1",
+          "s_beta": "1"
+        },
+        "bounds": {
+          "T": [
+            293.15,
+            373.15
+          ],
+          "R": [
+            0,
+            "inf"
+          ],
+          "d": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ]
+        },
+        "conditions": [
+          "T >= T_r",
+          "T <= T_max",
+          "R > 0",
+          "d > 0",
+          "d**2 < 2*R**2",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "2*R**2 + d**2 + 2*sqrt(2)*R*d*s_beta > (1 + 2*chi*Q_A)*(2*R**2 + d**2 - 2*sqrt(2)*R*d)"
+        ]
+      },
+      {
+        "name": "PreparedReferenceProduct",
+        "scale": "Conditioned monodomain alignment and initial attachment geometry",
+        "fields": {
+          "T": "K",
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1"
+        },
+        "bounds": {
+          "T": [
+            293.15,
+            373.15
+          ],
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ]
+        },
+        "conditions": [
+          "T >= T_r",
+          "T <= T_max",
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2"
+        ]
+      },
+      {
+        "name": "OrientationalOrderProduct",
+        "scale": "Current and reference mesogen-order ports with programmed geometric memory",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A"
+        ]
+      },
+      {
+        "name": "LongitudinalMaterialProduct",
+        "scale": "Effective longitudinal chain anisotropy",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0"
+        ]
+      },
+      {
+        "name": "NaturalSpanProduct",
+        "scale": "Assembly-referenced natural contraction and strip length",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2"
+        ]
+      },
+      {
+        "name": "FourStripBalanceProduct",
+        "scale": "Four parallel axial strips coupled by zero-load static force and moment balance",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "span0_sq": "m**2",
+          "span1_sq": "m**2",
+          "span2_sq": "m**2",
+          "span3_sq": "m**2",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "arm_sq": "m**2"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ],
+          "span0_sq": [
+            0,
+            "inf"
+          ],
+          "span1_sq": [
+            0,
+            "inf"
+          ],
+          "span2_sq": [
+            0,
+            "inf"
+          ],
+          "span3_sq": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "arm_sq": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "span0_sq == L_free_sq",
+          "span1_sq == L_free_sq",
+          "span2_sq == L_free_sq",
+          "span3_sq == L_free_sq",
+          "F0 == F1",
+          "F1 == F2",
+          "F2 == F3",
+          "arm_sq > 0",
+          "4*span0_sq*arm_sq == 4*R**2*r**2 - (R**2 + r**2 - span0_sq)**2",
+          "(F0 - F2)**2 + (F1 - F3)**2 == 0",
+          "arm_sq*(F0 + F1 + F2 + F3)**2 == 0"
+        ]
+      },
+      {
+        "name": "JointMetricCompatibilityProduct",
+        "scale": "Exact finite-rotation geometry in chord, dot-product and squared-moment-arm coordinates",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "span0_sq": "m**2",
+          "span1_sq": "m**2",
+          "span2_sq": "m**2",
+          "span3_sq": "m**2",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "arm_sq": "m**2",
+          "c_joint": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ],
+          "span0_sq": [
+            0,
+            "inf"
+          ],
+          "span1_sq": [
+            0,
+            "inf"
+          ],
+          "span2_sq": [
+            0,
+            "inf"
+          ],
+          "span3_sq": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "arm_sq": [
+            0,
+            "inf"
+          ],
+          "c_joint": [
+            -1,
+            1
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "span0_sq == L_free_sq",
+          "span1_sq == L_free_sq",
+          "span2_sq == L_free_sq",
+          "span3_sq == L_free_sq",
+          "F0 == F1",
+          "F1 == F2",
+          "F2 == F3",
+          "arm_sq > 0",
+          "4*span0_sq*arm_sq == 4*R**2*r**2 - (R**2 + r**2 - span0_sq)**2",
+          "(F0 - F2)**2 + (F1 - F3)**2 == 0",
+          "arm_sq*(F0 + F1 + F2 + F3)**2 == 0",
+          "c_joint > -1",
+          "c_joint < 1",
+          "c_joint >= -s_beta",
+          "2*R*r*c_joint == R**2 + r**2 - span0_sq",
+          "L_ref_sq*(1 - eta) == 2*R*r*(c_joint + s_beta)",
+          "arm_sq*span0_sq == R**2*r**2*(1 - c_joint**2)"
+        ]
+      },
+      {
+        "name": "RotorAngleReadout",
+        "scale": "Equilibrium rotor angle relative to the fixed base and assembly configuration",
+        "fields": {
+          "theta": "rad"
+        },
+        "bounds": {
+          "theta": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "theta >= 0"
+        ]
+      },
+      {
+        "name": "JointElasticReferenceProduct",
+        "scale": "Complete unloaded reference, local axial energy coefficient, four-strip tangent and uniform geometric perturbation certificate",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "span0_sq": "m**2",
+          "span1_sq": "m**2",
+          "span2_sq": "m**2",
+          "span3_sq": "m**2",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "arm_sq": "m**2",
+          "c_joint": "1",
+          "L_r": "m",
+          "ell_f": "m",
+          "V_r": "m**3",
+          "a_f": "m",
+          "k_l": "N/m",
+          "K_a": "N*m/rad",
+          "h_star": "m**2",
+          "l_star": "m",
+          "a_star_sq": "m**2",
+          "a_star": "m",
+          "K_star": "N*m/rad",
+          "B_2": "m/rad**2",
+          "g_strain": "1",
+          "g_remainder": "1",
+          "delta_star": "rad"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ],
+          "span0_sq": [
+            0,
+            "inf"
+          ],
+          "span1_sq": [
+            0,
+            "inf"
+          ],
+          "span2_sq": [
+            0,
+            "inf"
+          ],
+          "span3_sq": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "arm_sq": [
+            0,
+            "inf"
+          ],
+          "c_joint": [
+            -1,
+            1
+          ],
+          "L_r": [
+            0,
+            "inf"
+          ],
+          "ell_f": [
+            0,
+            "inf"
+          ],
+          "V_r": [
+            0,
+            "inf"
+          ],
+          "a_f": [
+            0,
+            "inf"
+          ],
+          "k_l": [
+            0,
+            "inf"
+          ],
+          "K_a": [
+            0,
+            "inf"
+          ],
+          "h_star": [
+            0,
+            "inf"
+          ],
+          "l_star": [
+            0,
+            "inf"
+          ],
+          "a_star_sq": [
+            0,
+            "inf"
+          ],
+          "a_star": [
+            0,
+            "inf"
+          ],
+          "K_star": [
+            0,
+            "inf"
+          ],
+          "B_2": [
+            0,
+            "inf"
+          ],
+          "g_strain": [
+            0,
+            "inf"
+          ],
+          "g_remainder": [
+            0,
+            "inf"
+          ],
+          "delta_star": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "span0_sq == L_free_sq",
+          "span1_sq == L_free_sq",
+          "span2_sq == L_free_sq",
+          "span3_sq == L_free_sq",
+          "F0 == F1",
+          "F1 == F2",
+          "F2 == F3",
+          "arm_sq > 0",
+          "4*span0_sq*arm_sq == 4*R**2*r**2 - (R**2 + r**2 - span0_sq)**2",
+          "(F0 - F2)**2 + (F1 - F3)**2 == 0",
+          "arm_sq*(F0 + F1 + F2 + F3)**2 == 0",
+          "c_joint > -1",
+          "c_joint < 1",
+          "c_joint >= -s_beta",
+          "2*R*r*c_joint == R**2 + r**2 - span0_sq",
+          "L_ref_sq*(1 - eta) == 2*R*r*(c_joint + s_beta)",
+          "arm_sq*span0_sq == R**2*r**2*(1 - c_joint**2)",
+          "L_r > 0",
+          "L_r**2 == L_ref_sq",
+          "ell_f > 0",
+          "ell_f**2 == L_free_sq",
+          "V_r > 0",
+          "V_r == A_r*L_r",
+          "a_f > 0",
+          "a_f**2 == arm_sq",
+          "k_l > 0",
+          "k_l*ell_f**2 == M*V_r",
+          "k_l*L_r >= M*A_r",
+          "K_a > 0",
+          "K_a == 4*k_l*arm_sq",
+          "h_star > 0",
+          "B*h_star == L_ref_sq",
+          "h_star > (R - r)**2",
+          "h_star < L_free_sq",
+          "L_ref_sq < (R + r)**2",
+          "l_star > 0",
+          "l_star**2 == h_star",
+          "a_star_sq > 0",
+          "4*L_ref_sq*a_star_sq == (h_star - (R - r)**2)*((R + r)**2 - L_ref_sq)",
+          "a_star_sq <= arm_sq",
+          "a_star > 0",
+          "a_star**2 == a_star_sq",
+          "K_star > 0",
+          "K_star*L_r == 4*M*A_r*a_star_sq",
+          "K_star <= K_a",
+          "B_2 > 0",
+          "B_2*l_star**3 == R*r*h_star + R**2*r**2",
+          "g_strain > 0",
+          "g_strain*l_star == r",
+          "g_remainder > 0",
+          "2*a_star*g_remainder == B_2",
+          "delta_star > 0",
+          "delta_star*(1 + g_strain + g_remainder) == epsilon",
+          "delta_star*g_strain <= epsilon",
+          "delta_star*g_remainder <= epsilon"
+        ]
+      },
+      {
+        "name": "ThermoelasticJointTangent",
+        "scale": "Nonredundant quadratic-actuator and fixed-spring ports after exact reference-angle extraction",
+        "fields": {
+          "theta_free": "rad",
+          "theta_cap": "rad",
+          "a_f": "m",
+          "k_l": "N/m",
+          "K_a": "N*m/rad",
+          "K_star": "N*m/rad",
+          "g_strain": "1",
+          "g_remainder": "1",
+          "delta_star": "rad",
+          "k_s": "N*m/rad",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N"
+        },
+        "bounds": {
+          "theta_free": [
+            0,
+            "inf"
+          ],
+          "theta_cap": [
+            0,
+            "inf"
+          ],
+          "a_f": [
+            0,
+            "inf"
+          ],
+          "k_l": [
+            0,
+            "inf"
+          ],
+          "K_a": [
+            0,
+            "inf"
+          ],
+          "K_star": [
+            0,
+            "inf"
+          ],
+          "g_strain": [
+            0,
+            "inf"
+          ],
+          "g_remainder": [
+            0,
+            "inf"
+          ],
+          "delta_star": [
+            0,
+            "inf"
+          ],
+          "k_s": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "theta_free >= 0",
+          "theta_cap > 0",
+          "theta_free < theta_cap",
+          "a_f > 0",
+          "k_l > 0",
+          "K_a > 0",
+          "K_a == 4*k_l*a_f**2",
+          "K_star > 0",
+          "K_star <= K_a",
+          "g_strain > 0",
+          "g_remainder > 0",
+          "delta_star > 0",
+          "delta_star*(1 + g_strain + g_remainder) == epsilon",
+          "delta_star*g_strain <= epsilon",
+          "delta_star*g_remainder <= epsilon",
+          "k_s >= 0",
+          "k_s*theta_cap == rho_s*K_star*delta_star",
+          "F0 == 0",
+          "F1 == 0",
+          "F2 == 0",
+          "F3 == 0"
+        ]
+      },
+      {
+        "name": "LoadedJointSpringState",
+        "scale": "Common reduced static equilibrium of four incremental axial strips and one passive torsional spring",
+        "fields": {
+          "theta_free": "rad",
+          "theta_cap": "rad",
+          "a_f": "m",
+          "k_l": "N/m",
+          "K_a": "N*m/rad",
+          "K_star": "N*m/rad",
+          "g_strain": "1",
+          "g_remainder": "1",
+          "delta_star": "rad",
+          "k_s": "N*m/rad",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "theta_loaded": "rad",
+          "delta_loaded": "rad",
+          "Delta_ell_inc": "m",
+          "F_loaded0": "N",
+          "F_loaded1": "N",
+          "F_loaded2": "N",
+          "F_loaded3": "N",
+          "tau_a": "N*m",
+          "tau_s": "N*m",
+          "tau_s_rotor": "N*m",
+          "U_strip0": "J",
+          "U_strip1": "J",
+          "U_strip2": "J",
+          "U_strip3": "J",
+          "U_a_2": "J",
+          "U_s": "J",
+          "Pi_eq": "J",
+          "elastic_strain_bound": "1",
+          "relative_span_error_bound": "1"
+        },
+        "bounds": {
+          "theta_free": [
+            0,
+            "inf"
+          ],
+          "theta_cap": [
+            0,
+            "inf"
+          ],
+          "a_f": [
+            0,
+            "inf"
+          ],
+          "k_l": [
+            0,
+            "inf"
+          ],
+          "K_a": [
+            0,
+            "inf"
+          ],
+          "K_star": [
+            0,
+            "inf"
+          ],
+          "g_strain": [
+            0,
+            "inf"
+          ],
+          "g_remainder": [
+            0,
+            "inf"
+          ],
+          "delta_star": [
+            0,
+            "inf"
+          ],
+          "k_s": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "theta_loaded": [
+            0,
+            "inf"
+          ],
+          "delta_loaded": [
+            "-inf",
+            0
+          ],
+          "Delta_ell_inc": [
+            0,
+            "inf"
+          ],
+          "F_loaded0": [
+            0,
+            "inf"
+          ],
+          "F_loaded1": [
+            0,
+            "inf"
+          ],
+          "F_loaded2": [
+            0,
+            "inf"
+          ],
+          "F_loaded3": [
+            0,
+            "inf"
+          ],
+          "tau_a": [
+            0,
+            "inf"
+          ],
+          "tau_s": [
+            0,
+            "inf"
+          ],
+          "tau_s_rotor": [
+            "-inf",
+            0
+          ],
+          "U_strip0": [
+            0,
+            "inf"
+          ],
+          "U_strip1": [
+            0,
+            "inf"
+          ],
+          "U_strip2": [
+            0,
+            "inf"
+          ],
+          "U_strip3": [
+            0,
+            "inf"
+          ],
+          "U_a_2": [
+            0,
+            "inf"
+          ],
+          "U_s": [
+            0,
+            "inf"
+          ],
+          "Pi_eq": [
+            0,
+            "inf"
+          ],
+          "elastic_strain_bound": [
+            0,
+            "inf"
+          ],
+          "relative_span_error_bound": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "theta_free >= 0",
+          "theta_cap > 0",
+          "theta_free < theta_cap",
+          "a_f > 0",
+          "k_l > 0",
+          "K_a > 0",
+          "K_a == 4*k_l*a_f**2",
+          "K_star > 0",
+          "K_star <= K_a",
+          "g_strain > 0",
+          "g_remainder > 0",
+          "delta_star > 0",
+          "delta_star*(1 + g_strain + g_remainder) == epsilon",
+          "delta_star*g_strain <= epsilon",
+          "delta_star*g_remainder <= epsilon",
+          "k_s >= 0",
+          "k_s*theta_cap == rho_s*K_star*delta_star",
+          "F0 == 0",
+          "F1 == 0",
+          "F2 == 0",
+          "F3 == 0",
+          "theta_loaded >= 0",
+          "theta_loaded <= theta_free",
+          "theta_loaded == theta_free + delta_loaded",
+          "delta_loaded <= 0",
+          "delta_loaded >= -delta_star",
+          "(K_a + k_s)*theta_loaded == K_a*theta_free",
+          "K_a*(theta_free - theta_loaded) == k_s*theta_loaded",
+          "Delta_ell_inc == -a_f*delta_loaded",
+          "F_loaded0 == k_l*Delta_ell_inc",
+          "F_loaded1 == k_l*Delta_ell_inc",
+          "F_loaded2 == k_l*Delta_ell_inc",
+          "F_loaded3 == k_l*Delta_ell_inc",
+          "(F_loaded0 - F_loaded2)**2 + (F_loaded1 - F_loaded3)**2 == 0",
+          "tau_a == a_f*(F_loaded0 + F_loaded1 + F_loaded2 + F_loaded3)",
+          "tau_a == -K_a*delta_loaded",
+          "tau_s == k_s*theta_loaded",
+          "tau_s_rotor == -tau_s",
+          "tau_a - tau_s == 0",
+          "2*U_strip0 == k_l*Delta_ell_inc**2",
+          "2*U_strip1 == k_l*Delta_ell_inc**2",
+          "2*U_strip2 == k_l*Delta_ell_inc**2",
+          "2*U_strip3 == k_l*Delta_ell_inc**2",
+          "U_a_2 == U_strip0 + U_strip1 + U_strip2 + U_strip3",
+          "2*U_a_2 == K_a*delta_loaded**2",
+          "2*U_s == k_s*theta_loaded**2",
+          "Pi_eq == U_a_2 + U_s",
+          "2*(K_a + k_s)*Pi_eq == K_a*k_s*theta_free**2",
+          "elastic_strain_bound == -g_strain*delta_loaded",
+          "elastic_strain_bound <= epsilon",
+          "relative_span_error_bound == -g_remainder*delta_loaded",
+          "relative_span_error_bound <= epsilon"
+        ]
+      }
+    ],
+    "params": {
+      "Q_A": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "chi": {
+        "unit": "1",
+        "bounds": [
+          1.17,
+          1.17
+        ]
+      },
+      "c_Q": {
+        "unit": "1",
+        "bounds": [
+          0.703,
+          0.703
+        ]
+      },
+      "k_Q": {
+        "unit": "1/K",
+        "bounds": [
+          0.051,
+          0.051
+        ]
+      },
+      "T_NI": {
+        "unit": "K",
+        "bounds": [
+          338.05,
+          338.05
+        ]
+      },
+      "T_r": {
+        "unit": "K",
+        "bounds": [
+          293.15,
+          293.15
+        ]
+      },
+      "T_max": {
+        "unit": "K",
+        "bounds": [
+          373.15,
+          373.15
+        ]
+      },
+      "N_strip": {
+        "unit": "1",
+        "bounds": [
+          4,
+          4
+        ]
+      },
+      "M": {
+        "unit": "Pa",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "A_r": {
+        "unit": "m**2",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "epsilon_lin": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "epsilon": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "rho_s": {
+        "unit": "1",
+        "bounds": [
+          0,
+          1
+        ]
+      },
+      "B": {
+        "unit": "1",
+        "bounds": [
+          1,
+          "inf"
+        ]
+      }
+    },
+    "conditions": [
+      "Q_A > 0",
+      "chi > 0",
+      "c_Q > 0",
+      "k_Q > 0",
+      "T_r > 0",
+      "T_NI > T_r",
+      "T_max > T_NI",
+      "N_strip == 4",
+      "M > 0",
+      "A_r > 0",
+      "epsilon_lin > 0",
+      "epsilon > 0",
+      "epsilon <= epsilon_lin",
+      "B == 1 + 2*chi*Q_A",
+      "B > 1"
+    ]
+  },
+  "reference": {
+    "objects": [
+      {
+        "name": "ThermalGeometryInput",
+        "scale": "Equilibrated temperature control and four-strip joint design",
+        "fields": {
+          "T": "K",
+          "R": "m",
+          "d": "m",
+          "c_beta": "1",
+          "s_beta": "1"
+        },
+        "bounds": {
+          "T": [
+            293.15,
+            373.15
+          ],
+          "R": [
+            0,
+            "inf"
+          ],
+          "d": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ]
+        },
+        "conditions": [
+          "T >= T_r",
+          "T <= T_max",
+          "R > 0",
+          "d > 0",
+          "d**2 < 2*R**2",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "2*R**2 + d**2 + 2*sqrt(2)*R*d*s_beta > (1 + 2*chi*Q_A)*(2*R**2 + d**2 - 2*sqrt(2)*R*d)"
+        ]
+      },
+      {
+        "name": "PreparedReferenceProduct",
+        "scale": "Conditioned monodomain alignment and initial attachment geometry",
+        "fields": {
+          "T": "K",
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1"
+        },
+        "bounds": {
+          "T": [
+            293.15,
+            373.15
+          ],
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ]
+        },
+        "conditions": [
+          "T >= T_r",
+          "T <= T_max",
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2"
+        ]
+      },
+      {
+        "name": "OrientationalOrderProduct",
+        "scale": "Current and reference mesogen-order ports with programmed geometric memory",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A"
+        ]
+      },
+      {
+        "name": "LongitudinalMaterialProduct",
+        "scale": "Effective longitudinal chain anisotropy",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0"
+        ]
+      },
+      {
+        "name": "NaturalSpanProduct",
+        "scale": "Assembly-referenced natural contraction and strip length",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2"
+        ]
+      },
+      {
+        "name": "FourStripBalanceProduct",
+        "scale": "Four parallel axial strips coupled by zero-load static force and moment balance",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "span0_sq": "m**2",
+          "span1_sq": "m**2",
+          "span2_sq": "m**2",
+          "span3_sq": "m**2",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "arm_sq": "m**2"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ],
+          "span0_sq": [
+            0,
+            "inf"
+          ],
+          "span1_sq": [
+            0,
+            "inf"
+          ],
+          "span2_sq": [
+            0,
+            "inf"
+          ],
+          "span3_sq": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "arm_sq": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "span0_sq == L_free_sq",
+          "span1_sq == L_free_sq",
+          "span2_sq == L_free_sq",
+          "span3_sq == L_free_sq",
+          "F0 == F1",
+          "F1 == F2",
+          "F2 == F3",
+          "arm_sq > 0",
+          "4*span0_sq*arm_sq == 4*R**2*r**2 - (R**2 + r**2 - span0_sq)**2",
+          "(F0 - F2)**2 + (F1 - F3)**2 == 0",
+          "arm_sq*(F0 + F1 + F2 + F3)**2 == 0"
+        ]
+      },
+      {
+        "name": "JointMetricCompatibilityProduct",
+        "scale": "Exact finite-rotation geometry in chord, dot-product and squared-moment-arm coordinates",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "span0_sq": "m**2",
+          "span1_sq": "m**2",
+          "span2_sq": "m**2",
+          "span3_sq": "m**2",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "arm_sq": "m**2",
+          "c_joint": "1"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ],
+          "span0_sq": [
+            0,
+            "inf"
+          ],
+          "span1_sq": [
+            0,
+            "inf"
+          ],
+          "span2_sq": [
+            0,
+            "inf"
+          ],
+          "span3_sq": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "arm_sq": [
+            0,
+            "inf"
+          ],
+          "c_joint": [
+            -1,
+            1
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "span0_sq == L_free_sq",
+          "span1_sq == L_free_sq",
+          "span2_sq == L_free_sq",
+          "span3_sq == L_free_sq",
+          "F0 == F1",
+          "F1 == F2",
+          "F2 == F3",
+          "arm_sq > 0",
+          "4*span0_sq*arm_sq == 4*R**2*r**2 - (R**2 + r**2 - span0_sq)**2",
+          "(F0 - F2)**2 + (F1 - F3)**2 == 0",
+          "arm_sq*(F0 + F1 + F2 + F3)**2 == 0",
+          "c_joint > -1",
+          "c_joint < 1",
+          "c_joint >= -s_beta",
+          "2*R*r*c_joint == R**2 + r**2 - span0_sq",
+          "L_ref_sq*(1 - eta) == 2*R*r*(c_joint + s_beta)",
+          "arm_sq*span0_sq == R**2*r**2*(1 - c_joint**2)"
+        ]
+      },
+      {
+        "name": "RotorAngleReadout",
+        "scale": "Equilibrium rotor angle relative to the fixed base and assembly configuration",
+        "fields": {
+          "theta": "rad"
+        },
+        "bounds": {
+          "theta": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "theta >= 0"
+        ]
+      },
+      {
+        "name": "JointElasticReferenceProduct",
+        "scale": "Complete unloaded reference, local axial energy coefficient, four-strip tangent and uniform geometric perturbation certificate",
+        "fields": {
+          "R": "m",
+          "r": "m",
+          "c_beta": "1",
+          "s_beta": "1",
+          "L_ref_sq": "m**2",
+          "D0_xx": "1",
+          "D0_xy": "1",
+          "D0_yy": "1",
+          "Q": "1",
+          "Q_ref": "1",
+          "G_parallel": "1",
+          "G_ref": "1",
+          "eta": "1",
+          "L_free_sq": "m**2",
+          "span0_sq": "m**2",
+          "span1_sq": "m**2",
+          "span2_sq": "m**2",
+          "span3_sq": "m**2",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "arm_sq": "m**2",
+          "c_joint": "1",
+          "L_r": "m",
+          "ell_f": "m",
+          "V_r": "m**3",
+          "a_f": "m",
+          "k_l": "N/m",
+          "K_a": "N*m/rad",
+          "h_star": "m**2",
+          "l_star": "m",
+          "a_star_sq": "m**2",
+          "a_star": "m",
+          "K_star": "N*m/rad",
+          "B_2": "m/rad**2",
+          "g_strain": "1",
+          "g_remainder": "1",
+          "delta_star": "rad"
+        },
+        "bounds": {
+          "R": [
+            0,
+            "inf"
+          ],
+          "r": [
+            0,
+            "inf"
+          ],
+          "c_beta": [
+            0,
+            1
+          ],
+          "s_beta": [
+            0,
+            1
+          ],
+          "L_ref_sq": [
+            0,
+            "inf"
+          ],
+          "D0_xx": [
+            0,
+            1
+          ],
+          "D0_xy": [
+            0,
+            1
+          ],
+          "D0_yy": [
+            0,
+            1
+          ],
+          "Q": [
+            0,
+            "inf"
+          ],
+          "Q_ref": [
+            0,
+            "inf"
+          ],
+          "G_parallel": [
+            1,
+            "inf"
+          ],
+          "G_ref": [
+            1,
+            "inf"
+          ],
+          "eta": [
+            0,
+            1
+          ],
+          "L_free_sq": [
+            0,
+            "inf"
+          ],
+          "span0_sq": [
+            0,
+            "inf"
+          ],
+          "span1_sq": [
+            0,
+            "inf"
+          ],
+          "span2_sq": [
+            0,
+            "inf"
+          ],
+          "span3_sq": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "arm_sq": [
+            0,
+            "inf"
+          ],
+          "c_joint": [
+            -1,
+            1
+          ],
+          "L_r": [
+            0,
+            "inf"
+          ],
+          "ell_f": [
+            0,
+            "inf"
+          ],
+          "V_r": [
+            0,
+            "inf"
+          ],
+          "a_f": [
+            0,
+            "inf"
+          ],
+          "k_l": [
+            0,
+            "inf"
+          ],
+          "K_a": [
+            0,
+            "inf"
+          ],
+          "h_star": [
+            0,
+            "inf"
+          ],
+          "l_star": [
+            0,
+            "inf"
+          ],
+          "a_star_sq": [
+            0,
+            "inf"
+          ],
+          "a_star": [
+            0,
+            "inf"
+          ],
+          "K_star": [
+            0,
+            "inf"
+          ],
+          "B_2": [
+            0,
+            "inf"
+          ],
+          "g_strain": [
+            0,
+            "inf"
+          ],
+          "g_remainder": [
+            0,
+            "inf"
+          ],
+          "delta_star": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "R > 0",
+          "r > 0",
+          "r < R",
+          "c_beta**2 + s_beta**2 == 1",
+          "c_beta > s_beta",
+          "L_ref_sq > 0",
+          "L_ref_sq == R**2 + r**2 + 2*R*r*s_beta",
+          "L_ref_sq > (1 + 2*chi*Q_A)*(R - r)**2",
+          "L_ref_sq*D0_xx == (R + r*s_beta)**2",
+          "L_ref_sq*D0_xy == (R + r*s_beta)*r*c_beta",
+          "L_ref_sq*D0_yy == r**2*c_beta**2",
+          "D0_xx + D0_yy == 1",
+          "D0_xx*D0_yy == D0_xy**2",
+          "Q > 0",
+          "Q_ref > 0",
+          "Q <= Q_ref",
+          "Q_ref < Q_A",
+          "G_parallel == 1 + 2*chi*Q",
+          "G_ref == 1 + 2*chi*Q_ref",
+          "G_parallel > 0",
+          "G_ref > 0",
+          "eta > 0",
+          "eta*G_ref == G_parallel",
+          "L_free_sq == L_ref_sq*eta",
+          "L_free_sq > (R - r)**2",
+          "L_free_sq <= L_ref_sq",
+          "L_free_sq < (R + r)**2",
+          "span0_sq == L_free_sq",
+          "span1_sq == L_free_sq",
+          "span2_sq == L_free_sq",
+          "span3_sq == L_free_sq",
+          "F0 == F1",
+          "F1 == F2",
+          "F2 == F3",
+          "arm_sq > 0",
+          "4*span0_sq*arm_sq == 4*R**2*r**2 - (R**2 + r**2 - span0_sq)**2",
+          "(F0 - F2)**2 + (F1 - F3)**2 == 0",
+          "arm_sq*(F0 + F1 + F2 + F3)**2 == 0",
+          "c_joint > -1",
+          "c_joint < 1",
+          "c_joint >= -s_beta",
+          "2*R*r*c_joint == R**2 + r**2 - span0_sq",
+          "L_ref_sq*(1 - eta) == 2*R*r*(c_joint + s_beta)",
+          "arm_sq*span0_sq == R**2*r**2*(1 - c_joint**2)",
+          "L_r > 0",
+          "L_r**2 == L_ref_sq",
+          "ell_f > 0",
+          "ell_f**2 == L_free_sq",
+          "V_r > 0",
+          "V_r == A_r*L_r",
+          "a_f > 0",
+          "a_f**2 == arm_sq",
+          "k_l > 0",
+          "k_l*ell_f**2 == M*V_r",
+          "k_l*L_r >= M*A_r",
+          "K_a > 0",
+          "K_a == 4*k_l*arm_sq",
+          "h_star > 0",
+          "B*h_star == L_ref_sq",
+          "h_star > (R - r)**2",
+          "h_star < L_free_sq",
+          "L_ref_sq < (R + r)**2",
+          "l_star > 0",
+          "l_star**2 == h_star",
+          "a_star_sq > 0",
+          "4*L_ref_sq*a_star_sq == (h_star - (R - r)**2)*((R + r)**2 - L_ref_sq)",
+          "a_star_sq <= arm_sq",
+          "a_star > 0",
+          "a_star**2 == a_star_sq",
+          "K_star > 0",
+          "K_star*L_r == 4*M*A_r*a_star_sq",
+          "K_star <= K_a",
+          "B_2 > 0",
+          "B_2*l_star**3 == R*r*h_star + R**2*r**2",
+          "g_strain > 0",
+          "g_strain*l_star == r",
+          "g_remainder > 0",
+          "2*a_star*g_remainder == B_2",
+          "delta_star > 0",
+          "delta_star*(1 + g_strain + g_remainder) == epsilon",
+          "delta_star*g_strain <= epsilon",
+          "delta_star*g_remainder <= epsilon"
+        ]
+      },
+      {
+        "name": "ThermoelasticJointTangent",
+        "scale": "Nonredundant quadratic-actuator and fixed-spring ports after exact reference-angle extraction",
+        "fields": {
+          "theta_free": "rad",
+          "theta_cap": "rad",
+          "a_f": "m",
+          "k_l": "N/m",
+          "K_a": "N*m/rad",
+          "K_star": "N*m/rad",
+          "g_strain": "1",
+          "g_remainder": "1",
+          "delta_star": "rad",
+          "k_s": "N*m/rad",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N"
+        },
+        "bounds": {
+          "theta_free": [
+            0,
+            "inf"
+          ],
+          "theta_cap": [
+            0,
+            "inf"
+          ],
+          "a_f": [
+            0,
+            "inf"
+          ],
+          "k_l": [
+            0,
+            "inf"
+          ],
+          "K_a": [
+            0,
+            "inf"
+          ],
+          "K_star": [
+            0,
+            "inf"
+          ],
+          "g_strain": [
+            0,
+            "inf"
+          ],
+          "g_remainder": [
+            0,
+            "inf"
+          ],
+          "delta_star": [
+            0,
+            "inf"
+          ],
+          "k_s": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "theta_free >= 0",
+          "theta_cap > 0",
+          "theta_free < theta_cap",
+          "a_f > 0",
+          "k_l > 0",
+          "K_a > 0",
+          "K_a == 4*k_l*a_f**2",
+          "K_star > 0",
+          "K_star <= K_a",
+          "g_strain > 0",
+          "g_remainder > 0",
+          "delta_star > 0",
+          "delta_star*(1 + g_strain + g_remainder) == epsilon",
+          "delta_star*g_strain <= epsilon",
+          "delta_star*g_remainder <= epsilon",
+          "k_s >= 0",
+          "k_s*theta_cap == rho_s*K_star*delta_star",
+          "F0 == 0",
+          "F1 == 0",
+          "F2 == 0",
+          "F3 == 0"
+        ]
+      },
+      {
+        "name": "LoadedJointSpringState",
+        "scale": "Common reduced static equilibrium of four incremental axial strips and one passive torsional spring",
+        "fields": {
+          "theta_free": "rad",
+          "theta_cap": "rad",
+          "a_f": "m",
+          "k_l": "N/m",
+          "K_a": "N*m/rad",
+          "K_star": "N*m/rad",
+          "g_strain": "1",
+          "g_remainder": "1",
+          "delta_star": "rad",
+          "k_s": "N*m/rad",
+          "F0": "N",
+          "F1": "N",
+          "F2": "N",
+          "F3": "N",
+          "theta_loaded": "rad",
+          "delta_loaded": "rad",
+          "Delta_ell_inc": "m",
+          "F_loaded0": "N",
+          "F_loaded1": "N",
+          "F_loaded2": "N",
+          "F_loaded3": "N",
+          "tau_a": "N*m",
+          "tau_s": "N*m",
+          "tau_s_rotor": "N*m",
+          "U_strip0": "J",
+          "U_strip1": "J",
+          "U_strip2": "J",
+          "U_strip3": "J",
+          "U_a_2": "J",
+          "U_s": "J",
+          "Pi_eq": "J",
+          "elastic_strain_bound": "1",
+          "relative_span_error_bound": "1"
+        },
+        "bounds": {
+          "theta_free": [
+            0,
+            "inf"
+          ],
+          "theta_cap": [
+            0,
+            "inf"
+          ],
+          "a_f": [
+            0,
+            "inf"
+          ],
+          "k_l": [
+            0,
+            "inf"
+          ],
+          "K_a": [
+            0,
+            "inf"
+          ],
+          "K_star": [
+            0,
+            "inf"
+          ],
+          "g_strain": [
+            0,
+            "inf"
+          ],
+          "g_remainder": [
+            0,
+            "inf"
+          ],
+          "delta_star": [
+            0,
+            "inf"
+          ],
+          "k_s": [
+            0,
+            "inf"
+          ],
+          "F0": [
+            "-inf",
+            "inf"
+          ],
+          "F1": [
+            "-inf",
+            "inf"
+          ],
+          "F2": [
+            "-inf",
+            "inf"
+          ],
+          "F3": [
+            "-inf",
+            "inf"
+          ],
+          "theta_loaded": [
+            0,
+            "inf"
+          ],
+          "delta_loaded": [
+            "-inf",
+            0
+          ],
+          "Delta_ell_inc": [
+            0,
+            "inf"
+          ],
+          "F_loaded0": [
+            0,
+            "inf"
+          ],
+          "F_loaded1": [
+            0,
+            "inf"
+          ],
+          "F_loaded2": [
+            0,
+            "inf"
+          ],
+          "F_loaded3": [
+            0,
+            "inf"
+          ],
+          "tau_a": [
+            0,
+            "inf"
+          ],
+          "tau_s": [
+            0,
+            "inf"
+          ],
+          "tau_s_rotor": [
+            "-inf",
+            0
+          ],
+          "U_strip0": [
+            0,
+            "inf"
+          ],
+          "U_strip1": [
+            0,
+            "inf"
+          ],
+          "U_strip2": [
+            0,
+            "inf"
+          ],
+          "U_strip3": [
+            0,
+            "inf"
+          ],
+          "U_a_2": [
+            0,
+            "inf"
+          ],
+          "U_s": [
+            0,
+            "inf"
+          ],
+          "Pi_eq": [
+            0,
+            "inf"
+          ],
+          "elastic_strain_bound": [
+            0,
+            "inf"
+          ],
+          "relative_span_error_bound": [
+            0,
+            "inf"
+          ]
+        },
+        "conditions": [
+          "theta_free >= 0",
+          "theta_cap > 0",
+          "theta_free < theta_cap",
+          "a_f > 0",
+          "k_l > 0",
+          "K_a > 0",
+          "K_a == 4*k_l*a_f**2",
+          "K_star > 0",
+          "K_star <= K_a",
+          "g_strain > 0",
+          "g_remainder > 0",
+          "delta_star > 0",
+          "delta_star*(1 + g_strain + g_remainder) == epsilon",
+          "delta_star*g_strain <= epsilon",
+          "delta_star*g_remainder <= epsilon",
+          "k_s >= 0",
+          "k_s*theta_cap == rho_s*K_star*delta_star",
+          "F0 == 0",
+          "F1 == 0",
+          "F2 == 0",
+          "F3 == 0",
+          "theta_loaded >= 0",
+          "theta_loaded <= theta_free",
+          "theta_loaded == theta_free + delta_loaded",
+          "delta_loaded <= 0",
+          "delta_loaded >= -delta_star",
+          "(K_a + k_s)*theta_loaded == K_a*theta_free",
+          "K_a*(theta_free - theta_loaded) == k_s*theta_loaded",
+          "Delta_ell_inc == -a_f*delta_loaded",
+          "F_loaded0 == k_l*Delta_ell_inc",
+          "F_loaded1 == k_l*Delta_ell_inc",
+          "F_loaded2 == k_l*Delta_ell_inc",
+          "F_loaded3 == k_l*Delta_ell_inc",
+          "(F_loaded0 - F_loaded2)**2 + (F_loaded1 - F_loaded3)**2 == 0",
+          "tau_a == a_f*(F_loaded0 + F_loaded1 + F_loaded2 + F_loaded3)",
+          "tau_a == -K_a*delta_loaded",
+          "tau_s == k_s*theta_loaded",
+          "tau_s_rotor == -tau_s",
+          "tau_a - tau_s == 0",
+          "2*U_strip0 == k_l*Delta_ell_inc**2",
+          "2*U_strip1 == k_l*Delta_ell_inc**2",
+          "2*U_strip2 == k_l*Delta_ell_inc**2",
+          "2*U_strip3 == k_l*Delta_ell_inc**2",
+          "U_a_2 == U_strip0 + U_strip1 + U_strip2 + U_strip3",
+          "2*U_a_2 == K_a*delta_loaded**2",
+          "2*U_s == k_s*theta_loaded**2",
+          "Pi_eq == U_a_2 + U_s",
+          "2*(K_a + k_s)*Pi_eq == K_a*k_s*theta_free**2",
+          "elastic_strain_bound == -g_strain*delta_loaded",
+          "elastic_strain_bound <= epsilon",
+          "relative_span_error_bound == -g_remainder*delta_loaded",
+          "relative_span_error_bound <= epsilon"
+        ]
+      }
+    ],
+    "params": {
+      "Q_A": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "chi": {
+        "unit": "1",
+        "bounds": [
+          1.17,
+          1.17
+        ]
+      },
+      "c_Q": {
+        "unit": "1",
+        "bounds": [
+          0.703,
+          0.703
+        ]
+      },
+      "k_Q": {
+        "unit": "1/K",
+        "bounds": [
+          0.051,
+          0.051
+        ]
+      },
+      "T_NI": {
+        "unit": "K",
+        "bounds": [
+          338.05,
+          338.05
+        ]
+      },
+      "T_r": {
+        "unit": "K",
+        "bounds": [
+          293.15,
+          293.15
+        ]
+      },
+      "T_max": {
+        "unit": "K",
+        "bounds": [
+          373.15,
+          373.15
+        ]
+      },
+      "N_strip": {
+        "unit": "1",
+        "bounds": [
+          4,
+          4
+        ]
+      },
+      "M": {
+        "unit": "Pa",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "A_r": {
+        "unit": "m**2",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "epsilon_lin": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "epsilon": {
+        "unit": "1",
+        "bounds": [
+          0,
+          "inf"
+        ]
+      },
+      "rho_s": {
+        "unit": "1",
+        "bounds": [
+          0,
+          1
+        ]
+      },
+      "B": {
+        "unit": "1",
+        "bounds": [
+          1,
+          "inf"
+        ]
+      }
+    },
+    "conditions": [
+      "Q_A > 0",
+      "chi > 0",
+      "c_Q > 0",
+      "k_Q > 0",
+      "T_r > 0",
+      "T_NI > T_r",
+      "T_max > T_NI",
+      "N_strip == 4",
+      "M > 0",
+      "A_r > 0",
+      "epsilon_lin > 0",
+      "epsilon > 0",
+      "epsilon <= epsilon_lin",
+      "B == 1 + 2*chi*Q_A",
+      "B > 1"
+    ],
+    "src": "ThermalGeometryInput",
+    "dst": "RotorAngleReadout",
+    "outputs": {
+      "theta": "(acos(c_beta) + pi/2 - acos((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)*(1 - (1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T - T_NI))))/(1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI)))))/(sqrt(2)*R*d) - s_beta))/(1 + 4*rho_s*epsilon*((1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T - T_NI))))/(1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI)))))**2*((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)/B - (R - sqrt(2)*d/2)**2)*sqrt(2)*R*d*(1 - s_beta)/(3*pi*((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)*((1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T - T_NI))))/(1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI)))))-(R - sqrt(2)*d/2)**2)*((R + sqrt(2)*d/2)**2-(R**2 + d**2/2 + sqrt(2)*R*d*s_beta)*((1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T - T_NI))))/(1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI))))))*(1 + sqrt(2)*d/(2*sqrt((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)/B)) + (sqrt(2)*R*d/(2*sqrt((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)/B)) + R**2*d**2/(2*((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)/B)*sqrt((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)/B)))/(2*sqrt(((R**2 + d**2/2 + sqrt(2)*R*d*s_beta)/B - (R - sqrt(2)*d/2)**2)*sqrt(2)*R*d*(1 - s_beta)/(4*(R**2 + d**2/2 + sqrt(2)*R*d*s_beta)))))))"
+    },
+    "required_objects": [
+      "ThermalGeometryInput",
+      "PreparedReferenceProduct",
+      "OrientationalOrderProduct",
+      "LongitudinalMaterialProduct",
+      "NaturalSpanProduct",
+      "FourStripBalanceProduct",
+      "JointMetricCompatibilityProduct",
+      "JointElasticReferenceProduct",
+      "ThermoelasticJointTangent",
+      "LoadedJointSpringState",
+      "RotorAngleReadout"
+    ],
+    "required_maps": [
+      "prepare_reference",
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span",
+      "four_strip_zero_load_balance",
+      "joint_metric_compatibility"
+    ],
+    "assumptions": [
+      "Immutable parent: lce_rotor, id acba84c56e0ba968eb6468a6c7fc06e275064c28c2a3d4ae78673359d10244a1. The eight original object records above, the eight original parameter records, their original conditions, and the six named prefix maps remain unchanged. The original seven-map parent must remain separately available. Only rotor_angle_readout is replaced. No new map assignments, Lean verification, library attachment or behavior acceptance are claimed at this gate.",
+      "The requested terminal field remains theta. The requested spring-torque and storage behavior is represented by tau_s, tau_s_rotor and U_s in the required LoadedJointSpringState, before projection into the unchanged angle-only terminal type. No additional terminal observable is introduced.",
+      "For each fixed admissible parameter tuple, select unit-labelled admissible sets and total static functions in Set, equivalently their functional graphs in Rel. Products retain parallel physical inputs; composition substitutes matching coordinates. The intended preservation claims are retention of the frozen reference mechanism, satisfaction of the reduced local-energy and common-torque constraints, and exact equality with the parent angle map at spring removal. There is no dynamical-system or differential-intertwining claim.",
+      "The physical diagram contains four axial LCE strips and one torsional spring connected between the same fixed base and rotor, with the ideal central bearing constraining other rigid-body motions. The rotor angle affects every strip extension and the spring reaction simultaneously. The sequential product interfaces are an algebraic elimination order, not a physical feed-forward sequence. The source spring is not counted as a second added spring.",
+      "The finite repetition count is exactly N_strip == 4. Starting with strip 0, the successive attachment and force-direction pairs are obtained by the quarter-turn rule (x,y) -> (-y,x); the fourth application returns to strip 0. Equal strip forces cancel pairwise in the planar force sum, while all four moment contributions have the same handedness. Four distinct force and energy coordinates are retained at the loaded interface. There is no additional microscopic homogenization or nested hierarchy in the accepted reference.",
+      "Preparation, rheological alignment, curing and preheating fix Q_A, the longitudinal director pattern and the assembly reference. Primary Sections 2.1, 2.2 and 5.1 support this provenance. Temperature is the common equilibrated material temperature, not heater power or a bath-to-strip transient. The original 293.15–373.15 K interval and full order-port domain are retained.",
+      "Primary Eqs. (3)–(6) supply Q = Q_A*exp(-c_Q*exp(k_Q*(T - T_NI))), Q_ref = Q_A*exp(-c_Q*exp(k_Q*(T_r - T_NI))), G_parallel = 1 + 2*chi*Q and G_ref = 1 + 2*chi*Q_ref. The exact reference conversion is eta = G_parallel/G_ref and L_free_sq = L_ref_sq*eta. Q_A is not identified with Q_ref. The common original material-reference factor cancels.",
+      "The frozen geometry uses r = sqrt(2)*d/2 and L_ref_sq = R**2 + r**2 + 2*R*r*s_beta. The pair c_beta,s_beta is the installation direction, not two unrelated fit coefficients: its unit-circle and sector conditions select the source installation branch. The director-dyad invariants retain actual chord alignment. The frozen span and moment-arm identities are the metric form of primary Eqs. (7)–(10).",
+      "F0 through F3 and span0_sq through span3_sq always denote the unloaded reference. Their zero-force conclusion follows from equal strip resultants, zero reference resisting torque and arm_sq > 0. These equations are never imposed on F_loaded0 through F_loaded3. The added strip law has the same unique zero-force natural length.",
+      "The conditional added constitutive law is U_i = M*A_r*L_r*(ell/ell_f - 1)**2/2 within the admitted small elastic-strain neighborhood epsilon_lin. A_r is each strip's assembly-reference area, L_r = sqrt(L_ref_sq), ell_f = sqrt(L_free_sq), and V_r = A_r*L_r. M is a fixed isothermal elastic-strain modulus per assembly-reference volume, not automatically the source shear modulus. Its temperature independence and the local validity neighborhood are constitutive assumptions, not fitted source results.",
+      "Elastic virtual work at fixed temperature gives F_i = M*A_r*L_r*(ell - ell_f)/ell_f**2 and k_l = M*A_r*L_r/ell_f**2. Hence k_l = M*A_r*sqrt(L_ref_sq)/L_free_sq, an explicit function of the incoming reference fields. Writing Delta_ell = ell - ell_f converts the same local energy exactly to k_l*Delta_ell**2/2. This explains why k_l and the extension suffice downstream after the original reference-volume quantities have been used. No transverse area-evolution assumption is required.",
+      "From the exact source chord geometry, the reference angular span Jacobian is -a_f, with a_f = sqrt(arm_sq). The four-strip energy's torsional tangent is K_a = 4*k_l*arm_sq: the material term retains the squared geometric Jacobian, and the geometric-stiffness term vanishes because the reference strip force is zero. Keeping the quadratic term gives U_a_2 = K_a*(theta - theta_free)**2/2. This linearizes the perturbation about the exact free angle, not the thermal contraction or the free angle itself.",
+      "B is a derived shared constant, constrained to 1 + 2*chi*Q_A, not a new adjustable material coefficient. On the entire frozen order-port domain, eta > 1/B. Together with the old geometric certificate this gives (R-r)**2 < h_star < L_free_sq <= L_ref_sq < (R+r)**2, where h_star = L_ref_sq/B. Consequently a_star_sq = (h_star-(R-r)**2)*((R+r)**2-L_ref_sq)/(4*L_ref_sq) is positive and no larger than arm_sq. K_star = 4*M*A_r*a_star_sq/L_r is positive and no larger than K_a.",
+      "The explicit geometric bounds are l_star = sqrt(h_star), B_2 = R*r/l_star + (R*r)**2/(h_star*l_star), g_strain = r/l_star and g_remainder = B_2/(2*a_star), with a_star = sqrt(a_star_sq). Integer powers and positive roots replace the reference's h_star to the power three-halves. Every defining denominator and square-root argument is strictly positive under the declared reference conditions. The polynomial equations in JointElasticReferenceProduct retain these identities rather than relying only on an upstream image.",
+      "The selected manufacture-time specification is delta_star = epsilon/(1 + g_strain + g_remainder), theta_cap = 3*pi/4 and k_s = 4*rho_s*K_star*delta_star/(3*pi). It is exactly the accepted specification k_s = rho_s*K_star*delta_star/theta_cap. These quantities depend only on assembly geometry and fixed material/design data, not on current temperature or order. rho_s == 0 is equivalent to k_s == 0. No common nonzero dimensional stiffness is asserted weak for all scaled designs.",
+      "To respect algebraic-only object conditions, JointElasticReferenceProduct retains the complete raw reference before angle extraction. The angle-bearing ThermoelasticJointTangent then uses nonredundant energetic ports: theta_free = acos(c_beta) + pi/2 - acos(c_joint) is computed with exactly the old expression, while raw c_beta, c_joint and their determining metric coordinates are consumed rather than duplicated beside an unenforceable inverse-trigonometric invariant. Its theta_cap is a generic positive angle-cap port satisfying theta_free < theta_cap; this realization supplies exactly 3*pi/4. The complete raw unloaded reference remains represented by the required preceding objects, and the primitive k_l, a_f and reference forces remain available downstream.",
+      "The preceding coordinate elimination does not discard a live independent control: temperature and geometry have already supplied the exact free-angle port, axial tangent, reference moment arm and perturbation bounds before they are removed. ThermoelasticJointTangent is a reduced-law input interface, not a declaration that arbitrary angle and raw metric coordinates form a coherent geometric state. Its full declared domain supports the reduced constitutive and equilibrium laws.",
+      "The spring has zero rest angle at assembly and is thermally inactive. Its stipulated Hookean law is U_s(theta) = k_s*theta**2/2 and signed rotor torque -k_s*theta over the admitted stroke. The base receives the opposite torque. Angles are recorded in rad; rad is dimensionless in SI, so N*m/rad stiffness labels and the quadratic energy formulas have consistent SI dimensions.",
+      "At fixed temperature the reduced total energy is K_a*(theta-theta_free)**2/2 + k_s*theta**2/2. Its stationary balance is (K_a+k_s)*theta = K_a*theta_free. Since K_a > 0 and k_s >= 0, the total tangent is positive. Completing the square gives a unique reduced minimum with theta_loaded = K_a*theta_free/(K_a+k_s), delta_loaded = -k_s*theta_free/(K_a+k_s), and Pi_eq = K_a*k_s*theta_free**2/(2*(K_a+k_s)). These formulas are derived conclusions, not additional assumptions on the frozen source.",
+      "The explicit loaded constitutive quantities are Delta_ell_inc = a_f*k_s*theta_free/(K_a+k_s), F_loadedi = k_l*a_f*k_s*theta_free/(K_a+k_s), tau_s = k_s*K_a*theta_free/(K_a+k_s), tau_s_rotor = -tau_s, and U_s = k_s*(K_a*theta_free/(K_a+k_s))**2/2. Each U_stripi equals k_l*Delta_ell_inc**2/2. Summing all four reference-arm moments gives tau_a = tau_s. The LoadedJointSpringState equalities are target invariants to establish from these expressions, not premises imposed on the original rotor.",
+      "The perturbation certificate follows from the derived solution: -delta_loaded <= k_s*theta_cap/K_star <= delta_star. On the exact geometric segment between assembly and theta_free, the span-speed magnitude is at most r and the span second-derivative magnitude is at most B_2. Thus elastic_strain_bound = -g_strain*delta_loaded bounds the exact elastic strain magnitude, while relative_span_error_bound = -g_remainder*delta_loaded bounds the relative span-linearization remainder. Both are at most epsilon. These are error bounds, not assertions that the linearized loaded span equals the exact nonlinear chord.",
+      "Independent output derivation: let r_u = sqrt(2)*d/2, H_r = R**2 + d**2/2 + sqrt(2)*R*d*s_beta, eta_u = (1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T-T_NI))))/(1 + 2*chi*Q_A*exp(-c_Q*exp(k_Q*(T_r-T_NI)))), and H = H_r*eta_u as derivation abbreviations only. The old angle is acos(c_beta)+pi/2-acos(H_r*(1-eta_u)/(2*R*r_u)-s_beta). The reference metric gives K_star/K_a = eta_u**2*(H_r/B-(R-r_u)**2)*((R+r_u)**2-H_r)/((H-(R-r_u)**2)*((R+r_u)**2-H)). Substitute k_s/K_a = 4*rho_s*delta_star*(K_star/K_a)/(3*pi) into theta_loaded = theta_free/(1+k_s/K_a), then expand delta_star and use ((R+r_u)**2-H_r) = sqrt(2)*R*d*(1-s_beta). The outputs entry is this fully expanded ROOT-field expression. M and A_r cancel only because the selected spring is sized proportionally to K_star; they remain in the internal force, torque and energy quantities.",
+      "All denominators in the expanded output are nonzero: R, d, B, H_r and h_star are positive; H-(R-r_u)**2 and (R+r_u)**2-H are positive; and the final loading denominator is at least one. Both acos arguments lie in their admissible intervals by the unchanged installation and joint-metric conditions. No trigonometric function is applied to an acos result.",
+      "The compatible domain is inhabited symbolically. For any Q_A > 0, choose R > 0, c_beta = 1, s_beta = 0, r = R*(1-1/(2*B)) and d = sqrt(2)*r. Then 0 < r < R and R**2+r**2 > B*(R-r)**2 = R**2/(4*B). Choose positive M and A_r, an admitted positive epsilon, rho_s = 1/2 and T = (T_r+T_max)/2. The frozen prefix and positive-root definitions supply all other coordinates; k_s is positive. No output positivity is assumed in constructing this witness.",
+      "For T > T_r, the positive frozen order-law coefficients imply Q < Q_ref, eta < 1 and c_joint > -s_beta, hence theta_free > 0. If rho_s > 0, the constructed k_s is positive and the reduced formulas imply 0 < theta_loaded < theta_free, tensile F_loadedi, tau_s > 0, tau_s_rotor < 0 and U_s > 0. At k_s == 0 the loaded angle is exactly the old angle and all added forces, spring torque and spring storage vanish. At T == T_r, eta == 1 and c_joint == -s_beta imply theta_free == theta_loaded == 0.",
+      "The six later behavior obligations are attached to the actual coordinates: nonnegative RotorAngleReadout.theta; LoadedJointSpringState.tau_a == tau_s; positive U_s and opposing tau_s_rotor at an admissible heated state with positive stiffness; symbolic nonemptiness of that state; exact equality with the frozen rotor_angle_readout at removal; and zero-angle equilibrium at T_r. None is supplied as a new root-domain assumption.",
+      "The material extension is conditional. Primary Eq. (1) is not imported as a complete tensor law: the printed longitudinal and transverse eigenvalues do not generally satisfy the simultaneously printed determinant-one constraint, and the frozen Q_A domain does not ensure positive transverse eigenvalues. No transverse completion, tensor renormalization or new restriction on Q_A is introduced.",
+      "This is a static quadratic reduction with a checked perturbation regime, not an exact finite-deformation loaded-device prediction. The full nonlinear chord and generating strip law produce higher-order corrections. Static equilibrium at T_r does not prove return speed, damping, asymptotic recovery or autonomous cycling. The oil-bath dynamics, robot ratchet application and power comparison are outside this experiment. The paper already contains a return spring; novelty and experimental agreement are not claimed."
+    ],
+    "physical_relation_coverage": {
+      "r_preparation": [
+        "ThermalGeometryInput",
+        "PreparedReferenceProduct",
+        "JointElasticReferenceProduct"
+      ],
+      "r_order": [
+        "PreparedReferenceProduct",
+        "OrientationalOrderProduct"
+      ],
+      "r_longitudinal_anisotropy": [
+        "OrientationalOrderProduct",
+        "LongitudinalMaterialProduct"
+      ],
+      "r_free_contraction": [
+        "LongitudinalMaterialProduct",
+        "NaturalSpanProduct",
+        "JointElasticReferenceProduct"
+      ],
+      "r_joint_kinematics": [
+        "PreparedReferenceProduct",
+        "FourStripBalanceProduct",
+        "JointMetricCompatibilityProduct",
+        "JointElasticReferenceProduct"
+      ],
+      "r_reference_balance": [
+        "FourStripBalanceProduct",
+        "JointMetricCompatibilityProduct",
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_reference_metric": [
+        "FourStripBalanceProduct",
+        "JointMetricCompatibilityProduct",
+        "JointElasticReferenceProduct"
+      ],
+      "r_theta_free": [
+        "JointMetricCompatibilityProduct",
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_axial_energy": [
+        "JointElasticReferenceProduct",
+        "LoadedJointSpringState"
+      ],
+      "r_axial_tangent": [
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_joint_tangent": [
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_spring": [
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_reduced_balance": [
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_explicit_loaded_angle": [
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_loaded_wrench_and_storage": [
+        "LoadedJointSpringState"
+      ],
+      "r_uniform_reference_bounds": [
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent"
+      ],
+      "r_fixed_spring_specification": [
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_perturbation_certificate": [
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_heated_behavior": [
+        "ThermalGeometryInput",
+        "OrientationalOrderProduct",
+        "NaturalSpanProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_nonempty_domain": [
+        "ThermalGeometryInput",
+        "JointElasticReferenceProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState"
+      ],
+      "r_removal_and_reference_equilibrium": [
+        "ThermalGeometryInput",
+        "JointMetricCompatibilityProduct",
+        "ThermoelasticJointTangent",
+        "LoadedJointSpringState",
+        "RotorAngleReadout"
+      ],
+      "r_final_readout": [
+        "LoadedJointSpringState",
+        "RotorAngleReadout"
+      ]
+    },
+    "gaps": [
+      {
+        "subject": "Q_A_calibration",
+        "reason": "The primary source does not numerically specify Q_A. Its positive symbolic value closes the accepted thermal mechanism, and the original material-reference factor cancels. Numerical reproduction would require the supplementary Q0 and length-reference convention for DOI 10.1007/s10483-025-3328-7; no value is inferred from the approximate design contraction.",
+        "kind": "numerical_condition"
+      },
+      {
+        "subject": "conditional_axial_law_validation",
+        "reason": "The explicit reference-volume quadratic law closes the symbolic model, but the source does not measure its constant M or establish epsilon_lin over the full frozen temperature interval. M, A_r and the admitted local regime remain symbolic. Targeted follow-up should obtain temperature-dependent axial force–extension data and translate the reported length and area references before testing this approximation.",
+        "kind": "numerical_condition"
+      },
+      {
+        "subject": "spring_hardware_realization",
+        "reason": "The manufacture-time sizing law and ideal Hookean spring are explicit. A particular commercial spring would still require measured torque–angle, rest-angle and thermal-dependence data demonstrating that it realizes that law over the operating stroke. The source's unspecified spring is not assigned an invented stiffness.",
+        "kind": "numerical_condition"
+      },
+      {
+        "subject": "literal_all_coordinate_carry_attachment",
+        "kind": "scope_note",
+        "reason": "The explicit interface refinement retains the complete frozen reference in JointElasticReferenceProduct, computes the exact old free-angle expression when forming ThermoelasticJointTangent, and subsequently carries the constitutive, spring and perturbation ports needed by LoadedJointSpringState. Redundant raw coordinates are consumed after their contributions have been encoded. This resolves the earlier literal all-coordinate-carry wording without changing a physical law or original parent record. Full declared-domain preservation, exact map assignments, endpoint equivalence, attachment and behavior verification remain pending. This scope note applies only after the revised c_intermediate_binding is explicitly adopted and bound to the reviewed artifacts."
+      },
+      {
+        "subject": "verification_and_scope",
+        "reason": "This is the typed-reference gate only. The new sequential maps must next be supplied, their complete declared-domain obligations verified, and the all-coordinate-carry issue resolved. No Lean execution, accepted child composition, main-library retention, attachment review or behavior verification has occurred here. Static mathematical consistency would not establish experimental accuracy or time-dependent recovery.",
+        "kind": "scope_note"
+      }
+    ],
+    "path": [
+      "prepare_reference",
+      "equilibrated_order",
+      "longitudinal_anisotropy",
+      "reference_free_span",
+      "four_strip_zero_load_balance",
+      "joint_metric_compatibility",
+      "derive_joint_elastic_reference",
+      "extract_reference_angle_and_size_spring",
+      "solve_static_spring_balance",
+      "read_loaded_angle"
+    ]
+  },
+  "gaps": [
+    {
+      "id": "g_order_amplitude_calibration",
+      "missing_relation": "The source does not numerically specify Q_A or fully document its original fitted length-reference convention.",
+      "scale_ids": [
+        "s_preparation",
+        "s_order",
+        "s_chain"
+      ],
+      "attempted_completion": "Keep Q_A symbolic and preserve the exact frozen assembly-reference ratio. The unknown original material-reference factor cancels. No amplitude is inferred from an approximate design contraction, and no old parameter condition changes.",
+      "search_query": "\"10.1007/s10483-025-3328-7\" supplementary UMAT Q0 initial order parameter Eq. (3) Eq. (5) reference temperature shrinkage normalization",
+      "blocking": false
+    },
+    {
+      "id": "g_axial_constitutive_validation",
+      "missing_relation": "An experimentally supported axial tangent and admitted elastic-strain neighborhood for these prepared strips over 293.15–373.15 K, expressed in the chosen assembly-reference-volume convention.",
+      "scale_ids": [
+        "s_preparation",
+        "s_strip"
+      ],
+      "attempted_completion": "Close the conditional symbolic model with the explicit positive quadratic local law, symbolic M and A_r, and a declared small strain neighborhood. The paper's tensor energy is not silently converted to this modulus. A measured M(T), if required later, must be translated using the stated reference-length and area convention rather than importing another material's fitted values.",
+      "search_query": "\"10.1007/s10483-025-3328-7\" LCE axial force extension tangent modulus temperature strip cross section; \"Shape morphing of 3D printed liquid crystal elastomer structures with precuts\" uniaxial mechanical characterization; \"Continuum mechanical modeling of liquid crystal elastomers as dissipative ordered solids\" isothermal longitudinal tangent natural reference",
+      "blocking": false
+    },
+    {
+      "id": "g_spring_hardware_validation",
+      "missing_relation": "A measured torque–angle law and operating-range specification for a particular manufactured spring satisfying the symbolic weak-load bound.",
+      "scale_ids": [
+        "s_spring",
+        "s_joint"
+      ],
+      "attempted_completion": "Use the standard Hookean torsional law with a fixed manufacture-time stiffness, zero rest angle and the derived sizing certificate. This closes the proposed model. No stiffness, full-stroke linearity or temperature independence of the source's unspecified commercial spring is claimed as measured.",
+      "search_query": "\"10.1007/s10483-025-3328-7\" torsion spring stiffness torque angle preload component specification supplementary",
+      "blocking": false
+    }
+  ]
+}

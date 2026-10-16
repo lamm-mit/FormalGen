@@ -1,0 +1,2 @@
+# Retain the byte identity of archived Lean certificates.
+examples/**/*.lean -whitespace

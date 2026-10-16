@@ -1,0 +1,20 @@
+{
+  "archive_id": "df5d9d83733f66dacf351e060a785816bdaa90bc9dabc9a0093edf5f2b37bad6",
+  "archive_manifest_sha256": "f30eb43da0d2c88dc594aa7644d9bef554c0c9e19bf0ea6bd7a3b99f7f1b9264",
+  "candidate_sha256": "5ce71aee4ac9fd645b0048900a7a78c6e68e0bacde463274c7a846a34e4ae79c",
+  "reference_sha256": "f28c39f3b465d4cdfcb5e5e7bad7e2acdf10ee3da6cc92b0181c78b3fb2a27d9",
+  "composition_certificate_sha256": "2e659f54b5882822ffc4d2e7e6cfa48a5e8310c50bf035575dd97d402227b6a4",
+  "behavior_certificate_sha256": "48b388e968a730f3462b88b0901223528e093dccc69d3490e2cbd0f7cfe75939",
+  "parent_ids": {
+    "pnipam_bilayer": "a50ed953beafb9a55dce717a36e0bd7a73736b145a3bc20c2b01078d7620485e",
+    "lce_rotor": "acba84c56e0ba968eb6468a6c7fc06e275064c28c2a3d4ae78673359d10244a1"
+  },
+  "source_dois": [
+    "10.1038/s41598-025-06269-2",
+    "10.1002/adma.202007982",
+    "10.1007/s10483-025-3328-7"
+  ],
+  "source_review": "accepted in the archived study",
+  "corpus_novelty": "not_established",
+  "literature_novelty": "not_established"
+}

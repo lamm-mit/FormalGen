@@ -1,0 +1,15 @@
+{
+  "archive_id": "6d511f5b65f28bc9d0d8a1b94fd01e2d2bb0dfc899e989af8b3f25b2cfa2452a",
+  "archive_manifest_sha256": "ca5b5cd2a3c01be5dcf772824de79b536560c614fe12990a2669afd52546bd18",
+  "candidate_sha256": "47463e2d110f81e340308c4fa12d3182879ac7f77859b39dbd45ae7996af77ba",
+  "reference_sha256": "726ca9f9fd0505cd22a68d4fa298f4bfa91d25e0d45ad3538794f802d8b5f0d3",
+  "composition_certificate_sha256": "4cfd7b8bc45c44ad08dbb096d190a90fae07be267f1e6ce71c29190c3dc6be0d",
+  "behavior_certificate_sha256": "7fcc45adaecdaa2ab6af19c10bc82ed8980f0ff3b065784fcd7abe1096b68234",
+  "parent_ids": {
+    "bone_damping": "cd1d02b8d0895163ac06c3796be076d4051181d63d7a748860e9143b1c021069"
+  },
+  "source_dois": [],
+  "source_review": "accepted in the archived study",
+  "corpus_novelty": "not_established",
+  "literature_novelty": "not_established"
+}

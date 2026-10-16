@@ -1,0 +1,4 @@
+{
+  "parent": "suture_stiffness",
+  "attach": "SecondOrderModulus"
+}

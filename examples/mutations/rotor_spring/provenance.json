@@ -1,0 +1,17 @@
+{
+  "archive_id": "444bd96a7936c44cddb53552f484ff32e9d577d142b7b6be337133f72079b8a1",
+  "archive_manifest_sha256": "89fe9dda36d10a8e4b0401231fb23d6b9d3053bde30835efb3c04d1fcad903f3",
+  "candidate_sha256": "6909b66f7fa06ba299edf9e39341740309bfe90d1d1252f54e745ec579fb0b8b",
+  "reference_sha256": "c6a29f196ea7d00b2cbcc7cda3e6ee72c9924a6ef9648b13057ddbd810122199",
+  "composition_certificate_sha256": "1b733ab929eb466f29173da6d8e25a1d78b49f0cf8b53c35e7c598d9861ba63b",
+  "behavior_certificate_sha256": "73cf73e3c69fff68c7367a29bd11572368d990712bc2bd379f27060ea29d99ef",
+  "parent_ids": {
+    "lce_rotor": "acba84c56e0ba968eb6468a6c7fc06e275064c28c2a3d4ae78673359d10244a1"
+  },
+  "source_dois": [
+    "10.1007/s10483-025-3328-7"
+  ],
+  "source_review": "accepted in the archived study",
+  "corpus_novelty": "not_established",
+  "literature_novelty": "not_established"
+}

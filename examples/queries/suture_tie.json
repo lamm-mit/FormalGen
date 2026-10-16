@@ -1,0 +1,91 @@
+{
+  "question": "Can an exterior viscoelastic tie add cycle dissipation to an interlocking joint while preserving the joint model?",
+  "fabrication": "examples/fabrication/suture_tie.json",
+  "parent": "suture_stiffness",
+  "composition_text": "The composition predicts the tensile modulus of a two-level interlocking joint. It passes constituent work through the smaller seam and then assembles the larger joint.",
+  "mutation_text": "The mutation attaches an exterior tie with elastic and viscous response in parallel. Both branches share a prescribed strain between rigid plates. Added material is permitted.",
+  "behavior_text": "Lean proves positive added cycle work for positive tie area, viscosity, frequency and strain amplitude. Removing the tie recovers the parent response. Tensile bias keeps the tie taut.",
+  "fabrication_text": "The selected process is FFF. It deposits a 40 \u00d7 2 \u00d7 0.6 mm PLA tie in two 0.3 mm passes. The parent joint and rigid fixture are supplied separately. The viscosity is an illustrative assumption pending cyclic measurement.",
+  "composition_view": {
+    "groups": [
+      {
+        "label": "Homogenize\nseam",
+        "maps": [
+          "prepare_geometry_and_phases",
+          "resolve_minor_tensile_constituents",
+          "homogenize_minor_tension_and_form_beam_section",
+          "assemble_minor_beam_constitution",
+          "solve_minor_beam_and_sample_midpoint",
+          "close_minor_seam_beam_feedback",
+          "homogenize_minor_effective_interface"
+        ]
+      },
+      {
+        "label": "Assemble\njoint",
+        "maps": [
+          "transfer_major_tension_to_minor_modes",
+          "assemble_major_tensile_work",
+          "form_joint_tensile_readout",
+          "select_second_order_modulus"
+        ]
+      }
+    ],
+    "objects": {
+      "TriangularControls": "Joint\ngeometry",
+      "MinorEffectiveInterface": "Minor seam\nstiffness",
+      "SecondOrderModulus": "Joint\nmodulus",
+      "ParallelAxialBalance": "Axial\nforces",
+      "ParallelAxialCycleReadouts": "Cycle\nwork"
+    }
+  },
+  "mutation_view": {
+    "groups": [
+      {
+        "label": "Homogenize\nseam",
+        "maps": [
+          "prepare_geometry_and_phases",
+          "resolve_minor_tensile_constituents",
+          "homogenize_minor_tension_and_form_beam_section",
+          "assemble_minor_beam_constitution",
+          "solve_minor_beam_and_sample_midpoint",
+          "close_minor_seam_beam_feedback",
+          "homogenize_minor_effective_interface"
+        ]
+      },
+      {
+        "label": "Assemble\njoint",
+        "maps": [
+          "transfer_major_tension_to_minor_modes",
+          "assemble_major_tensile_work",
+          "form_joint_tensile_readout",
+          "select_second_order_modulus"
+        ]
+      },
+      {
+        "label": "Add viscous\ntie",
+        "maps": [
+          "encode_prescribed_axial_harmonic_protocol",
+          "evaluate_parent_and_exterior_normal_laws",
+          "form_work_conjugate_axial_branch_ports",
+          "balance_parallel_axial_branches"
+        ]
+      },
+      {
+        "label": "Integrate\ncycle work",
+        "maps": [
+          "resolve_axial_storage_and_power",
+          "integrate_axial_cycle_work",
+          "report_parallel_axial_cycle_response"
+        ]
+      }
+    ],
+    "objects": {
+      "TriangularControls": "Joint\ngeometry",
+      "MinorEffectiveInterface": "Minor seam\nstiffness",
+      "SecondOrderModulus": "Joint\nmodulus",
+      "ParallelAxialBalance": "Axial\nforces",
+      "ParallelAxialCycleReadouts": "Cycle\nwork"
+    }
+  },
+  "mutation": "examples/mutations/suture_tie"
+}

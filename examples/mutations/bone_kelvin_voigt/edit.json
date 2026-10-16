@@ -1,0 +1,4 @@
+{
+  "parent": "bone_damping",
+  "attach": "CyclicResponse"
+}

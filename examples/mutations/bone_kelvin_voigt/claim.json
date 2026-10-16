@@ -1,0 +1,2390 @@
+{
+  "candidate": {
+    "maps": [
+      {
+        "name": "end_gap_tension_correction",
+        "src": "FixedFrequencyConstituents",
+        "dst": "EndGapTransfer",
+        "assignments": {
+          "Em": "Em",
+          "u": "u",
+          "v": "v",
+          "alpha": "(1+8/((1-nu_c)*phi*rho))"
+        },
+        "evidence": [
+          "e_end_gap",
+          "e_alpha",
+          "e_gap_choice",
+          "e_small_gap"
+        ]
+      },
+      {
+        "name": "overlap_shear_compliance",
+        "src": "EndGapTransfer",
+        "dst": "LocalTransferCompliance",
+        "assignments": {
+          "Em": "Em",
+          "u": "u",
+          "v": "v",
+          "B": "4*(1-phi)/(alpha*rho**2*phi**2)"
+        },
+        "evidence": [
+          "e_overlap_shear",
+          "e_uniform_shear",
+          "e_recurrence"
+        ]
+      },
+      {
+        "name": "level1_platelet_balance",
+        "src": "LocalTransferCompliance",
+        "dst": "Level1Compliance",
+        "assignments": {
+          "u": "u",
+          "v": "v",
+          "B": "B",
+          "J1_real": "1/(phi*Em)+B*u/(u**2+v**2)",
+          "J1_imag": "-B*v/(u**2+v**2)"
+        },
+        "evidence": [
+          "e_balance_stress",
+          "e_balance_strain",
+          "e_recurrence",
+          "e_exact_real"
+        ]
+      },
+      {
+        "name": "level2_self_similar_balance",
+        "src": "Level1Compliance",
+        "dst": "Level2Compliance",
+        "assignments": {
+          "J2_real": "J1_real/phi+B*u/(u**2+v**2)",
+          "J2_imag": "J1_imag/phi-B*v/(u**2+v**2)"
+        },
+        "evidence": [
+          "e_recurrence",
+          "e_exact_real",
+          "e_hierarchy",
+          "e_n2"
+        ]
+      },
+      {
+        "name": "terminal_modulus_readout",
+        "src": "Level2Compliance",
+        "dst": "CyclicResponse",
+        "assignments": {
+          "storage": "J2_real/(J2_real**2+J2_imag**2)",
+          "loss": "-J2_imag/(J2_real**2+J2_imag**2)",
+          "loss_factor": "-J2_imag/J2_real"
+        },
+        "evidence": [
+          "e_harmonic",
+          "e_exact_real"
+        ]
+      },
+      {
+        "name": "axial_geometry_and_drive",
+        "src": "CyclicResponse",
+        "dst": "AxialGeometryAndDrive",
+        "assignments": {
+          "storage": "storage",
+          "loss": "loss",
+          "loss_factor": "loss_factor",
+          "V_b": "A_b*L",
+          "V_a": "A_a*L",
+          "V_total": "A_b*L+A_a*L",
+          "x_amplitude": "L*epsilon",
+          "strain_rate_imag": "omega*epsilon"
+        },
+        "evidence": [
+          "e_external_geometry",
+          "e_operating_conditions",
+          "e_harmonic",
+          "e_extension_preservation"
+        ]
+      },
+      {
+        "name": "axial_branch_constitutive_response",
+        "src": "AxialGeometryAndDrive",
+        "dst": "AxialBranchConstitutivePair",
+        "assignments": {
+          "storage": "storage",
+          "loss": "loss",
+          "loss_factor": "loss_factor",
+          "V_b": "V_b",
+          "V_a": "V_a",
+          "V_total": "V_total",
+          "x_amplitude": "x_amplitude",
+          "strain_rate_imag": "strain_rate_imag",
+          "added_loss": "omega*xi_a",
+          "sigma_b_real": "storage*epsilon",
+          "sigma_b_imag": "loss*epsilon",
+          "sigma_a_real": "E_a*epsilon",
+          "sigma_a_imag": "xi_a*strain_rate_imag"
+        },
+        "evidence": [
+          "e_harmonic",
+          "e_normal_kv",
+          "e_harmonic_extension",
+          "e_external_geometry"
+        ]
+      },
+      {
+        "name": "axial_branch_traction_forces",
+        "src": "AxialBranchConstitutivePair",
+        "dst": "AxialBranchForcePair",
+        "assignments": {
+          "storage": "storage",
+          "loss": "loss",
+          "loss_factor": "loss_factor",
+          "V_b": "V_b",
+          "V_a": "V_a",
+          "V_total": "V_total",
+          "x_amplitude": "x_amplitude",
+          "strain_rate_imag": "strain_rate_imag",
+          "added_loss": "added_loss",
+          "F_b_real": "A_b*sigma_b_real",
+          "F_b_imag": "A_b*sigma_b_imag",
+          "F_a_real": "A_a*sigma_a_real",
+          "F_a_imag": "A_a*sigma_a_imag"
+        },
+        "evidence": [
+          "e_force_work",
+          "e_external_geometry",
+          "e_harmonic_extension"
+        ]
+      },
+      {
+        "name": "axial_branch_energy_balance",
+        "src": "AxialBranchForcePair",
+        "dst": "AxialBranchEnergyCoefficients",
+        "assignments": {
+          "storage": "storage",
+          "loss": "loss",
+          "loss_factor": "loss_factor",
+          "x_amplitude": "x_amplitude",
+          "added_loss": "added_loss",
+          "F_b_real": "F_b_real",
+          "F_b_imag": "F_b_imag",
+          "F_a_real": "F_a_real",
+          "F_a_imag": "F_a_imag",
+          "U_a_peak": "V_a*E_a*epsilon**2/2",
+          "P_a_cs": "-omega*x_amplitude*F_a_real",
+          "D_a_ss": "omega*x_amplitude*F_a_imag",
+          "Q_b": "x_amplitude*F_b_imag",
+          "Q_a": "x_amplitude*F_a_imag"
+        },
+        "evidence": [
+          "e_kv_energy",
+          "e_force_work",
+          "e_cycle_work"
+        ]
+      },
+      {
+        "name": "parallel_plate_assembly",
+        "src": "AxialBranchEnergyCoefficients",
+        "dst": "AssemblyHarmonicWorkCoefficients",
+        "assignments": {
+          "storage": "storage",
+          "loss": "loss",
+          "loss_factor": "loss_factor",
+          "x_amplitude": "x_amplitude",
+          "added_loss": "added_loss",
+          "F_total_real": "F_b_real+F_a_real",
+          "F_total_imag": "F_b_imag+F_a_imag",
+          "K_total_storage": "(A_b*storage+A_a*E_a)/L",
+          "K_total_loss": "(A_b*loss+A_a*added_loss)/L",
+          "Q_b": "Q_b",
+          "Q_a": "Q_a",
+          "Q_total": "Q_b+Q_a",
+          "P_total_cs": "-omega*x_amplitude*F_b_real+P_a_cs",
+          "P_total_ss": "omega*Q_b+D_a_ss"
+        },
+        "evidence": [
+          "e_force_work",
+          "e_external_geometry",
+          "e_harmonic_extension",
+          "e_kv_energy",
+          "e_cycle_work"
+        ]
+      },
+      {
+        "name": "assembly_cycle_work_readout",
+        "src": "AssemblyHarmonicWorkCoefficients",
+        "dst": "AssemblyResponse",
+        "assignments": {
+          "storage": "storage",
+          "loss": "loss",
+          "loss_factor": "loss_factor",
+          "F_total_real": "F_total_real",
+          "F_total_imag": "F_total_imag",
+          "K_total_storage": "K_total_storage",
+          "K_total_loss": "K_total_loss",
+          "W_total": "pi*Q_total",
+          "Delta_W": "pi*Q_a"
+        },
+        "evidence": [
+          "e_cycle_work",
+          "e_force_work",
+          "e_kv_energy",
+          "e_extension_preservation"
+        ]
+      }
+    ],
+    "routes": [],
+    "path": [
+      "end_gap_tension_correction",
+      "overlap_shear_compliance",
+      "level1_platelet_balance",
+      "level2_self_similar_balance",
+      "terminal_modulus_readout",
+      "axial_geometry_and_drive",
+      "axial_branch_constitutive_response",
+      "axial_branch_traction_forces",
+      "axial_branch_energy_balance",
+      "parallel_plate_assembly",
+      "assembly_cycle_work_readout"
+    ],
+    "physical_diagram": {
+      "components": [
+        {
+          "id": "bone_hard_platelets",
+          "name": "Lossless hard-phase platelets at the base of the bone hierarchy",
+          "scale_ids": [
+            "s_constituent",
+            "s_platelet"
+          ],
+          "relation_ids": [
+            "r_constituent",
+            "r_platelet_balance"
+          ]
+        },
+        {
+          "id": "bone_matrix",
+          "name": "Viscoelastic matrix with measured fixed-frequency shear response and retained isotropic normal closure",
+          "scale_ids": [
+            "s_constituent"
+          ],
+          "relation_ids": [
+            "r_constituent",
+            "r_matrix_normal_closure"
+          ]
+        },
+        {
+          "id": "bone_overlap_regions",
+          "name": "Uniform-shear matrix overlap regions at both bone hierarchy levels",
+          "scale_ids": [
+            "s_transfer"
+          ],
+          "relation_ids": [
+            "r_cell_geometry",
+            "r_overlap"
+          ]
+        },
+        {
+          "id": "bone_end_gap_regions",
+          "name": "Intact matrix end gaps with the original internal transverse restraint",
+          "scale_ids": [
+            "s_transfer"
+          ],
+          "relation_ids": [
+            "r_cell_geometry",
+            "r_matrix_normal_closure",
+            "r_end_gap"
+          ]
+        },
+        {
+          "id": "bone_level1_subcomposite",
+          "name": "Level-1 staggered subcomposite forming the hard path of level 2",
+          "scale_ids": [
+            "s_platelet",
+            "s_hierarchy"
+          ],
+          "relation_ids": [
+            "r_platelet_balance",
+            "r_local_compliance",
+            "r_hierarchy"
+          ]
+        },
+        {
+          "id": "bone_specimen",
+          "name": "Unchanged level-2 bone specimen with reference area A_b and gauge length L",
+          "scale_ids": [
+            "s_platelet",
+            "s_hierarchy",
+            "s_response"
+          ],
+          "relation_ids": [
+            "r_platelet_balance",
+            "r_local_compliance",
+            "r_hierarchy",
+            "r_harmonic",
+            "r_terminal",
+            "r_specimen_geometry",
+            "r_branch_forces",
+            "r_exact_coordinates",
+            "r_frozen_path"
+          ]
+        },
+        {
+          "id": "exterior_ligament",
+          "name": "Separate exterior axial Kelvin-Voigt element with reference area A_a and gauge length L",
+          "scale_ids": [
+            "s_ligament"
+          ],
+          "relation_ids": [
+            "r_specimen_geometry",
+            "r_added_normal_law",
+            "r_branch_forces",
+            "r_added_power_balance"
+          ]
+        },
+        {
+          "id": "common_end_plates",
+          "name": "Common nonrotating rigid end plates imposing axial compatibility and adding branch forces",
+          "scale_ids": [
+            "s_assembly"
+          ],
+          "relation_ids": [
+            "r_imposed_strain",
+            "r_parallel_balance",
+            "r_dynamic_stiffness",
+            "r_cycle_work"
+          ]
+        },
+        {
+          "id": "prescribed_displacement_actuator",
+          "name": "Ideal actuator prescribing the harmonic relative plate displacement and supplying external work",
+          "scale_ids": [
+            "s_assembly"
+          ],
+          "relation_ids": [
+            "r_imposed_strain",
+            "r_parallel_balance",
+            "r_cycle_work",
+            "r_gain_and_removal"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "source": "bone_hard_platelets",
+          "target": "bone_level1_subcomposite",
+          "relation_ids": [
+            "r_constituent",
+            "r_platelet_balance",
+            "r_hierarchy"
+          ],
+          "meaning": "The lossless modulus Em supplies the level-1 hard-path response and initialization J0=(1/Em,0)."
+        },
+        {
+          "source": "bone_matrix",
+          "target": "bone_overlap_regions",
+          "relation_ids": [
+            "r_constituent",
+            "r_overlap"
+          ],
+          "meaning": "The measured matrix modulus u+i*v multiplies the local engineering shear-strain phasor."
+        },
+        {
+          "source": "bone_matrix",
+          "target": "bone_end_gap_regions",
+          "relation_ids": [
+            "r_matrix_normal_closure",
+            "r_end_gap"
+          ],
+          "meaning": "The same matrix, with E_c_star=2*(1+nu_c)*(u+i*v), supplies the restrained plane-stress gap traction."
+        },
+        {
+          "source": "bone_overlap_regions",
+          "target": "bone_end_gap_regions",
+          "relation_ids": [
+            "r_cell_geometry",
+            "r_end_gap"
+          ],
+          "meaning": "The two transfer regions share the compatible transfer deformation: with h_c=l_c, gap axial strain is twice the overlap transfer strain divided by phi."
+        },
+        {
+          "source": "bone_overlap_regions",
+          "target": "bone_level1_subcomposite",
+          "relation_ids": [
+            "r_overlap",
+            "r_platelet_balance",
+            "r_local_compliance"
+          ],
+          "meaning": "Overlap shear contributes to platelet force equilibrium and matrix transfer deformation at level 1."
+        },
+        {
+          "source": "bone_end_gap_regions",
+          "target": "bone_level1_subcomposite",
+          "relation_ids": [
+            "r_end_gap",
+            "r_platelet_balance",
+            "r_local_compliance"
+          ],
+          "meaning": "End-gap tension contributes to the same equilibrium and supplies the intact-gap correction alpha."
+        },
+        {
+          "source": "bone_level1_subcomposite",
+          "target": "bone_specimen",
+          "relation_ids": [
+            "r_hierarchy",
+            "r_local_compliance"
+          ],
+          "meaning": "The level-1 effective material becomes the hard path of the second staggered level, preserving the finite N=2 hierarchy."
+        },
+        {
+          "source": "bone_overlap_regions",
+          "target": "bone_specimen",
+          "relation_ids": [
+            "r_overlap",
+            "r_platelet_balance",
+            "r_hierarchy"
+          ],
+          "meaning": "The second level has its own overlap regions with the same reduced geometry and matrix response."
+        },
+        {
+          "source": "bone_end_gap_regions",
+          "target": "bone_specimen",
+          "relation_ids": [
+            "r_end_gap",
+            "r_platelet_balance",
+            "r_hierarchy"
+          ],
+          "meaning": "The second level retains the same intact-gap mechanism and internal transverse restraint."
+        },
+        {
+          "source": "prescribed_displacement_actuator",
+          "target": "common_end_plates",
+          "relation_ids": [
+            "r_imposed_strain"
+          ],
+          "meaning": "Prescribe x(t)=L*epsilon*cos(omega*t) while holding both plate rotations at zero."
+        },
+        {
+          "source": "common_end_plates",
+          "target": "bone_specimen",
+          "relation_ids": [
+            "r_imposed_strain",
+            "r_branch_forces"
+          ],
+          "meaning": "The bone receives the prescribed macroscopic axial strain; its microscopic matrix strain is determined by the unchanged internal mechanism."
+        },
+        {
+          "source": "common_end_plates",
+          "target": "exterior_ligament",
+          "relation_ids": [
+            "r_imposed_strain",
+            "r_added_normal_law"
+          ],
+          "meaning": "The equal gauge length imposes the same axial strain and phase on the exterior element, without imposing the bone's internal transverse restraint."
+        },
+        {
+          "source": "bone_specimen",
+          "target": "common_end_plates",
+          "relation_ids": [
+            "r_branch_forces",
+            "r_parallel_balance",
+            "r_extension_preservation"
+          ],
+          "meaning": "The bone contributes only its own force F_b=A_b*sigma_b to plate equilibrium. The appended static assembly evaluator carries the original bone CyclicResponse coordinates unchanged."
+        },
+        {
+          "source": "exterior_ligament",
+          "target": "common_end_plates",
+          "relation_ids": [
+            "r_branch_forces",
+            "r_parallel_balance",
+            "r_added_power_balance"
+          ],
+          "meaning": "The ligament contributes F_a=A_a*sigma_a and receives its corresponding share of axial mechanical power."
+        },
+        {
+          "source": "common_end_plates",
+          "target": "prescribed_displacement_actuator",
+          "relation_ids": [
+            "r_parallel_balance",
+            "r_cycle_work",
+            "r_gain_and_removal"
+          ],
+          "meaning": "The actuator reaction is F_total=F_b+F_a. Its work-conjugate displacement is the relative plate displacement, so external work is counted once. There is no lateral bone-ligament connection."
+        }
+      ]
+    },
+    "coverage": {
+      "r_harmonic": [
+        "terminal_modulus_readout",
+        "axial_geometry_and_drive",
+        "axial_branch_constitutive_response"
+      ],
+      "r_constituent": [
+        "FixedFrequencyConstituents",
+        "level1_platelet_balance"
+      ],
+      "r_cell_geometry": [
+        "end_gap_tension_correction",
+        "overlap_shear_compliance"
+      ],
+      "r_matrix_normal_closure": [
+        "end_gap_tension_correction",
+        "overlap_shear_compliance"
+      ],
+      "r_overlap": [
+        "overlap_shear_compliance",
+        "level1_platelet_balance",
+        "level2_self_similar_balance"
+      ],
+      "r_end_gap": [
+        "end_gap_tension_correction",
+        "overlap_shear_compliance"
+      ],
+      "r_platelet_balance": [
+        "overlap_shear_compliance",
+        "level1_platelet_balance",
+        "level2_self_similar_balance"
+      ],
+      "r_local_compliance": [
+        "level1_platelet_balance",
+        "level2_self_similar_balance"
+      ],
+      "r_exact_coordinates": [
+        "overlap_shear_compliance",
+        "level1_platelet_balance",
+        "level2_self_similar_balance",
+        "terminal_modulus_readout"
+      ],
+      "r_hierarchy": [
+        "level1_platelet_balance",
+        "level2_self_similar_balance"
+      ],
+      "r_terminal": [
+        "terminal_modulus_readout"
+      ],
+      "r_frozen_path": [
+        "end_gap_tension_correction",
+        "overlap_shear_compliance",
+        "level1_platelet_balance",
+        "level2_self_similar_balance",
+        "terminal_modulus_readout"
+      ],
+      "r_specimen_geometry": [
+        "axial_geometry_and_drive"
+      ],
+      "r_imposed_strain": [
+        "axial_geometry_and_drive",
+        "axial_branch_constitutive_response"
+      ],
+      "r_added_normal_law": [
+        "axial_branch_constitutive_response"
+      ],
+      "r_branch_forces": [
+        "axial_branch_constitutive_response",
+        "axial_branch_traction_forces"
+      ],
+      "r_parallel_balance": [
+        "parallel_plate_assembly"
+      ],
+      "r_dynamic_stiffness": [
+        "parallel_plate_assembly"
+      ],
+      "r_added_power_balance": [
+        "axial_branch_energy_balance"
+      ],
+      "r_cycle_work": [
+        "axial_branch_energy_balance",
+        "parallel_plate_assembly",
+        "assembly_cycle_work_readout"
+      ],
+      "r_gain_and_removal": [
+        "parallel_plate_assembly",
+        "assembly_cycle_work_readout"
+      ],
+      "r_extension_preservation": [
+        "axial_geometry_and_drive",
+        "axial_branch_constitutive_response",
+        "axial_branch_traction_forces",
+        "axial_branch_energy_balance",
+        "parallel_plate_assembly",
+        "assembly_cycle_work_readout"
+      ]
+    },
+    "categorical_reasoning": "Goal and controls. The requested comparison is total dissipated work per cycle against the unchanged bone specimen at the same prescribed epsilon and positive omega. The extension controls are A_a, E_a and xi_a, with A_b and L specifying the specimen geometry. All parent inputs and parameters remain available and unchanged. The terminal record also retains the three bone-only outputs and reports total force-phasor coordinates and dynamic-stiffness coordinates. No blocking physical relation or defective mathematical interface was identified for this conditional calculation.\n\nCategory and interfaces. For each admissible shared parameter tuple, use the category of the frozen SI-typed constrained subsets of finite real-coordinate spaces and total type-correct static maps. The path visits all twelve required objects in their declared order, starting at FixedFrequencyConstituents and ending at AssemblyResponse. The five parent maps retain their original sources, destinations and assignments. Shared parameters are carried identically outside the displayed field records; bone_levels remains the singleton value 2. Each assignment reads only its local source fields and shared parameters, and assigns each target field once. Composition is literal value substitution, not time evolution.\n\nLocal bone laws before compilation. Write mu_c_star=u+i*v and use a proof-local transfer-strain phasor gamma. The retained isotropic closure gives E_c_star=2*(1+nu_c)*mu_c_star. Together with plane stress through thickness, zero in-plane transverse strain and h_c=l_c, the local laws give tau_c_hat=mu_c_star*gamma and sigma_c_hat=4*mu_c_star*gamma/((1-nu_c)*phi). These are distinct shear and normal material responses, coupled through the accepted gap kinematics. Platelet equilibrium then gives sigma_m_hat+sigma_c_hat=rho*tau_c_hat+2*sigma_c_hat=alpha*rho*mu_c_star*gamma, with exactly the alpha assigned by end_gap_tension_correction.\n\nCompatibility and scale transition. The source compatible-strain law adds (sigma_m_hat+sigma_c_hat)/(2*E_prev_star) and 2*gamma*h_c/l. Using sigma_n_hat=phi*(sigma_m_hat+sigma_c_hat)/2, l=rho*h and h_c/h=(1-phi)/phi yields J_next=J_prev/phi+B/mu_c_star, where B=4*(1-phi)/(alpha*rho**2*phi**2). Thus the cell geometry, matrix normal closure, local overlap and gap laws, equilibrium and compatibility are mathematically represented through the derived alpha, B and compliance maps, not merely through diagram labels. Equivalently, with proof-local dimensionless A=alpha*rho**2 and k=4*(1-phi)/phi, the effective modulus is A*phi*mu_c_star*E_prev_star/(A*mu_c_star+k*E_prev_star). A is not a cross-sectional area. These are effective cell laws obtained by eliminating local fields, not new constituent laws. The coefficient identity extends to zero excitation by linearity; no map divides by gamma or epsilon.\n\nFinite hierarchy and parent domains. Exact complex reciprocation gives 1/mu_c_star=(u-i*v)/(u**2+v**2). Initialize the lossless hard path by (1/Em,0), apply the affine compliance transition twice, and invert only at CyclicResponse. The two occurrences of the common local hard fraction give Phi=phi**2. No small-loss expansion, optimization or replacement hierarchy is used. Since (1-nu_c)*phi*rho>0, alpha>1 and its frozen identity hold. The resulting B is positive and satisfies its geometry invariant. With D=u**2+v**2>0, the first step satisfies J1_imag*D=-B*v and J1_real*D-B*u=D/(phi*Em)>0. The second step preserves positive real compliance and nonpositive imaginary compliance on the entire declared Level1 domain. Consequently terminal inversion has a positive denominator, storage>0, loss>=0 and loss_factor*storage=loss. These checks establish local totality without narrowing any frozen domain.\n\nExterior constitutive connection. Source_2 page 3, Equation 2.1 contributes only its normal law: sigma_L, E_L, xi and normal strain are translated to sigma_a, E_a, xi_a and ligament strain, with units Pa, Pa, Pa*s and 1. No numerical coefficient is transferred. Under the parent's exp(i*omega*t) convention, e(t)=epsilon*cos(omega*t) has the actual derivative -omega*epsilon*sin(omega*t). The positive coordinate strain_rate_imag=omega*epsilon represents that derivative's imaginary phasor component. Therefore sigma_b(t)=epsilon*(storage*cos(omega*t)-loss*sin(omega*t)) and sigma_a(t)=epsilon*(E_a*cos(omega*t)-omega*xi_a*sin(omega*t)). This uses the bone's measured harmonic response without inventing an arbitrary-history bone rheology.\n\nForce and stiffness balance. Uniform traction gives F_b=A_b*sigma_b and F_a=A_a*sigma_a. Quasistatic plate equilibrium adds these forces, not stresses. The actual force is F_total_real*cos(omega*t)-F_total_imag*sin(omega*t). Its displacement is x_amplitude*cos(omega*t), where x_amplitude=L*epsilon. Hence K_total_star=[A_b*(storage+i*loss)+A_a*(E_a+i*omega*xi_a)]/L, represented by the two K_total fields in N/m. The maps compute stiffness from retained constitutive coefficients and positive L, rather than dividing by the possibly zero displacement amplitude. No combined-area modulus replaces the bone outputs.\n\nEnergy and cycle work. The added elastic energy is U_a_peak*cos(omega*t)**2. Differentiation gives the coefficient P_a_cs=-2*omega*U_a_peak of cos(omega*t)*sin(omega*t), which equals the force-based expression assigned in axial_branch_energy_balance. Its dissipative coefficient is D_a_ss=omega*x_amplitude*F_a_imag=V_a*xi_a*(omega*epsilon)**2>=0. Thus the normal law supplies the full added power balance, including recoverable energy and dissipation. Bone power has coefficients -omega*x_amplitude*F_b_real and omega*Q_b; no instantaneous bone stored-energy formula is inferred from storage alone. The assembly sums both powers. Over one period, the cosine-sine term contributes zero and the sine-squared term contributes pi/omega. Therefore the final assignments give W_total=pi*Q_total and Delta_W=pi*Q_a, in J. In expanded physical quantities, W_total=pi*L*epsilon**2*(A_b*loss+A_a*omega*xi_a), W_baseline=pi*A_b*L*loss*epsilon**2, and Delta_W=pi*A_a*L*omega*xi_a*epsilon**2. The units are Pa*m**3=J, while stiffness has units Pa*m**2/m=N/m.\n\nExtension domain preservation and gain. Geometry, phasor stresses, forces and Q coefficients are nonnegative on their declared domains; the elastic cosine-sine power coefficients are nonpositive. Substitution verifies P_a_cs=-2*omega*U_a_peak, D_a_ss=omega*Q_a, Q_total=x_amplitude*F_total_imag and every assembly force/stiffness invariant. Positive A_b, storage and L imply K_total_storage>0. Since Q_total=Q_b+Q_a with Q_b>=0, W_total>=Delta_W>=0. Substituting the two Q expressions and added_loss=omega*xi_a also proves the terminal product equality Delta_W*(A_b*loss+A_a*omega*xi_a)=W_total*A_a*omega*xi_a without dividing by a possibly zero loss. Strict gain is a derived consequence when A_a>0 and epsilon>0, not a premise of the maps. At epsilon=0, force and cycle work vanish but stiffness remains defined. At A_a=0, added force, stiffness contribution, energy and work vanish and all assembly quantities reduce to their bone-only values. Bone loss may also be zero.\n\nPhysical-condition review. The parent remains the fixed-frequency, small-strain, self-similar N=2 model with common matrix response, real -1<nu_c<1/2, intact gaps, h_c=l_c, the original restrained plane-stress gap, uniform overlap shear and perfect load transfer. The small-gap ratio (1-phi)/(phi*rho) must be small, and amplified local strains must remain within the linear regime. These are conditional physical applicability requirements, not new algebraic restrictions. Outside them a different physical model would be needed; none is silently substituted here.\n\nThe exterior realization requires equal reference gauge lengths, prescribed common axial displacement and nonrotating rigid plates. Any rotational constraint reactions do no work. End effects and end-induced transverse constraints are negligible in the bulk. There is no lateral contact, side bonding, interbranch shear transfer or Poisson-mediated coupling. The bone retains its internal restraint, and its microscopic shear strain is not equated to ligament strain. The ligament is assumed to remain a stable, attached, two-sided linear axial element throughout the signed cycle, without slack, buckling, slip or damage. Branch and plate inertia, resonance and self-heating feedback are neglected at the fixed environment and operating frequency. Dissipation still produces heat; neglecting temperature feedback does not remove that work. Added volume is allowed, and the displacement-controlled actuator supplies the additional cycle work through its changed reaction force. Work is conjugate to relative plate displacement and is not counted twice for the two plates.\n\nPreservation and limits of the claim. Let H denote the composition of the six appended maps. Every one copies storage, loss and loss_factor identically, so projection of H onto CyclicResponse is the identity on that record, and projection after the full path is exactly the original parent composition. This is static projection preservation by substitution, not a dynamical-system morphism; no state map, vector-field intertwining or autonomous readout dynamics is claimed. The physical diagram shows coupled microscopic transfer regions and exterior parallel branches, whereas the map path serializes calculations. The empty routes list reflects that no independently supplied second map path is being asserted equal. Primary supplies the complete bone mechanism, and source_2 supplies the normal Kelvin-Voigt law entering the actual added force and work. The combined realization is conditional and untested by these sources. No suture geometry, wave model, organism behaviour, electromagnetic comparison, increased assembly loss factor, fixed-mass benefit, demonstrated fabrication or literature novelty is claimed. Mathematical consistency establishes these conditional consequences, not experimental agreement.",
+    "gaps": [],
+    "objects": [
+      {
+        "name": "FixedFrequencyConstituents",
+        "scale": "constituent",
+        "fields": {
+          "Em": "Pa",
+          "u": "Pa",
+          "v": "Pa"
+        },
+        "bounds": {
+          "Em": [
+            "0",
+            "inf"
+          ],
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "Em>0",
+          "u>0",
+          "v>=0"
+        ]
+      },
+      {
+        "name": "EndGapTransfer",
+        "scale": "platelet_end_gap",
+        "fields": {
+          "Em": "Pa",
+          "u": "Pa",
+          "v": "Pa",
+          "alpha": "1"
+        },
+        "bounds": {
+          "Em": [
+            "0",
+            "inf"
+          ],
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ],
+          "alpha": [
+            "1",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "Em>0",
+          "u>0",
+          "v>=0",
+          "alpha>1",
+          "alpha*((1-nu_c)*phi*rho)==((1-nu_c)*phi*rho+8)"
+        ]
+      },
+      {
+        "name": "LocalTransferCompliance",
+        "scale": "platelet_overlap",
+        "fields": {
+          "Em": "Pa",
+          "u": "Pa",
+          "v": "Pa",
+          "B": "1"
+        },
+        "bounds": {
+          "Em": [
+            "0",
+            "inf"
+          ],
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ],
+          "B": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "Em>0",
+          "u>0",
+          "v>=0",
+          "B>0",
+          "B*((1-nu_c)*phi*rho+8)*rho*phi==4*(1-phi)*(1-nu_c)"
+        ]
+      },
+      {
+        "name": "Level1Compliance",
+        "scale": "hierarchy_level_1",
+        "fields": {
+          "u": "Pa",
+          "v": "Pa",
+          "B": "1",
+          "J1_real": "1/Pa",
+          "J1_imag": "1/Pa"
+        },
+        "bounds": {
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ],
+          "B": [
+            "0",
+            "inf"
+          ],
+          "J1_real": [
+            "0",
+            "inf"
+          ],
+          "J1_imag": [
+            "-inf",
+            "0"
+          ]
+        },
+        "conditions": [
+          "u>0",
+          "v>=0",
+          "B>0",
+          "J1_real>0",
+          "J1_imag<=0",
+          "B*((1-nu_c)*phi*rho+8)*rho*phi==4*(1-phi)*(1-nu_c)",
+          "J1_imag*(u**2+v**2)==-B*v",
+          "J1_real*(u**2+v**2)>B*u"
+        ]
+      },
+      {
+        "name": "Level2Compliance",
+        "scale": "hierarchy_level_2",
+        "fields": {
+          "J2_real": "1/Pa",
+          "J2_imag": "1/Pa"
+        },
+        "bounds": {
+          "J2_real": [
+            "0",
+            "inf"
+          ],
+          "J2_imag": [
+            "-inf",
+            "0"
+          ]
+        },
+        "conditions": [
+          "J2_real>0",
+          "J2_imag<=0"
+        ]
+      },
+      {
+        "name": "CyclicResponse",
+        "scale": "macroscopic_response",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss"
+        ]
+      },
+      {
+        "name": "AxialGeometryAndDrive",
+        "scale": "specimen_geometry_and_prescribed_harmonic_drive",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "V_b": "m**3",
+          "V_a": "m**3",
+          "V_total": "m**3",
+          "x_amplitude": "m",
+          "strain_rate_imag": "1/s"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "V_b": [
+            "0",
+            "inf"
+          ],
+          "V_a": [
+            "0",
+            "inf"
+          ],
+          "V_total": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "strain_rate_imag": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "V_b==A_b*L",
+          "V_a==A_a*L",
+          "V_total==V_b+V_a",
+          "x_amplitude==L*epsilon",
+          "strain_rate_imag==omega*epsilon"
+        ]
+      },
+      {
+        "name": "AxialBranchConstitutivePair",
+        "scale": "product_of_bone_and_ligament_harmonic_constitutive_responses",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "V_b": "m**3",
+          "V_a": "m**3",
+          "V_total": "m**3",
+          "x_amplitude": "m",
+          "strain_rate_imag": "1/s",
+          "added_loss": "Pa",
+          "sigma_b_real": "Pa",
+          "sigma_b_imag": "Pa",
+          "sigma_a_real": "Pa",
+          "sigma_a_imag": "Pa"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "V_b": [
+            "0",
+            "inf"
+          ],
+          "V_a": [
+            "0",
+            "inf"
+          ],
+          "V_total": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "strain_rate_imag": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "sigma_b_real": [
+            "0",
+            "inf"
+          ],
+          "sigma_b_imag": [
+            "0",
+            "inf"
+          ],
+          "sigma_a_real": [
+            "0",
+            "inf"
+          ],
+          "sigma_a_imag": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "V_b==A_b*L",
+          "V_a==A_a*L",
+          "V_total==V_b+V_a",
+          "x_amplitude==L*epsilon",
+          "strain_rate_imag==omega*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "sigma_b_real==storage*epsilon",
+          "sigma_b_imag==loss*epsilon",
+          "sigma_a_real==E_a*epsilon",
+          "sigma_a_imag==xi_a*strain_rate_imag",
+          "sigma_a_imag==added_loss*epsilon"
+        ]
+      },
+      {
+        "name": "AxialBranchForcePair",
+        "scale": "product_of_axial_branch_forces",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "V_b": "m**3",
+          "V_a": "m**3",
+          "V_total": "m**3",
+          "x_amplitude": "m",
+          "strain_rate_imag": "1/s",
+          "added_loss": "Pa",
+          "F_b_real": "N",
+          "F_b_imag": "N",
+          "F_a_real": "N",
+          "F_a_imag": "N"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "V_b": [
+            "0",
+            "inf"
+          ],
+          "V_a": [
+            "0",
+            "inf"
+          ],
+          "V_total": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "strain_rate_imag": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "F_b_real": [
+            "0",
+            "inf"
+          ],
+          "F_b_imag": [
+            "0",
+            "inf"
+          ],
+          "F_a_real": [
+            "0",
+            "inf"
+          ],
+          "F_a_imag": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "V_b==A_b*L",
+          "V_a==A_a*L",
+          "V_total==V_b+V_a",
+          "x_amplitude==L*epsilon",
+          "strain_rate_imag==omega*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "F_b_real==A_b*storage*epsilon",
+          "F_b_imag==A_b*loss*epsilon",
+          "F_a_real==A_a*E_a*epsilon",
+          "F_a_imag==A_a*added_loss*epsilon"
+        ]
+      },
+      {
+        "name": "AxialBranchEnergyCoefficients",
+        "scale": "branch_power_balance_and_cycle_work_coefficients",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "x_amplitude": "m",
+          "added_loss": "Pa",
+          "F_b_real": "N",
+          "F_b_imag": "N",
+          "F_a_real": "N",
+          "F_a_imag": "N",
+          "U_a_peak": "J",
+          "P_a_cs": "J/s",
+          "D_a_ss": "J/s",
+          "Q_b": "J",
+          "Q_a": "J"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "F_b_real": [
+            "0",
+            "inf"
+          ],
+          "F_b_imag": [
+            "0",
+            "inf"
+          ],
+          "F_a_real": [
+            "0",
+            "inf"
+          ],
+          "F_a_imag": [
+            "0",
+            "inf"
+          ],
+          "U_a_peak": [
+            "0",
+            "inf"
+          ],
+          "P_a_cs": [
+            "-inf",
+            "0"
+          ],
+          "D_a_ss": [
+            "0",
+            "inf"
+          ],
+          "Q_b": [
+            "0",
+            "inf"
+          ],
+          "Q_a": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "x_amplitude==L*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "F_b_real==A_b*storage*epsilon",
+          "F_b_imag==A_b*loss*epsilon",
+          "F_a_real==A_a*E_a*epsilon",
+          "F_a_imag==A_a*added_loss*epsilon",
+          "2*U_a_peak==A_a*L*E_a*epsilon**2",
+          "P_a_cs==-omega*x_amplitude*F_a_real",
+          "P_a_cs==-2*omega*U_a_peak",
+          "D_a_ss==omega*x_amplitude*F_a_imag",
+          "Q_b==x_amplitude*F_b_imag",
+          "Q_a==x_amplitude*F_a_imag",
+          "D_a_ss==omega*Q_a"
+        ]
+      },
+      {
+        "name": "AssemblyHarmonicWorkCoefficients",
+        "scale": "plate_equilibrium_dynamic_stiffness_and_work_addition",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "x_amplitude": "m",
+          "added_loss": "Pa",
+          "F_total_real": "N",
+          "F_total_imag": "N",
+          "K_total_storage": "N/m",
+          "K_total_loss": "N/m",
+          "Q_b": "J",
+          "Q_a": "J",
+          "Q_total": "J",
+          "P_total_cs": "J/s",
+          "P_total_ss": "J/s"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "F_total_real": [
+            "0",
+            "inf"
+          ],
+          "F_total_imag": [
+            "0",
+            "inf"
+          ],
+          "K_total_storage": [
+            "0",
+            "inf"
+          ],
+          "K_total_loss": [
+            "0",
+            "inf"
+          ],
+          "Q_b": [
+            "0",
+            "inf"
+          ],
+          "Q_a": [
+            "0",
+            "inf"
+          ],
+          "Q_total": [
+            "0",
+            "inf"
+          ],
+          "P_total_cs": [
+            "-inf",
+            "0"
+          ],
+          "P_total_ss": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "x_amplitude==L*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "K_total_storage>0",
+          "K_total_loss>=0",
+          "L*K_total_storage==A_b*storage+A_a*E_a",
+          "L*K_total_loss==A_b*loss+A_a*added_loss",
+          "F_total_real==x_amplitude*K_total_storage",
+          "F_total_imag==x_amplitude*K_total_loss",
+          "Q_b==A_b*L*loss*epsilon**2",
+          "Q_a==A_a*L*added_loss*epsilon**2",
+          "Q_total==Q_b+Q_a",
+          "Q_total==x_amplitude*F_total_imag",
+          "P_total_cs==-omega*x_amplitude*F_total_real",
+          "P_total_ss==omega*Q_total"
+        ]
+      },
+      {
+        "name": "AssemblyResponse",
+        "scale": "requested_harmonic_and_cycle_work_readouts",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "F_total_real": "N",
+          "F_total_imag": "N",
+          "K_total_storage": "N/m",
+          "K_total_loss": "N/m",
+          "W_total": "J",
+          "Delta_W": "J"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "F_total_real": [
+            "0",
+            "inf"
+          ],
+          "F_total_imag": [
+            "0",
+            "inf"
+          ],
+          "K_total_storage": [
+            "0",
+            "inf"
+          ],
+          "K_total_loss": [
+            "0",
+            "inf"
+          ],
+          "W_total": [
+            "0",
+            "inf"
+          ],
+          "Delta_W": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "K_total_storage>0",
+          "K_total_loss>=0",
+          "L*K_total_storage==A_b*storage+A_a*E_a",
+          "L*K_total_loss==A_b*loss+A_a*omega*xi_a",
+          "F_total_real==L*epsilon*K_total_storage",
+          "F_total_imag==L*epsilon*K_total_loss",
+          "W_total>=0",
+          "Delta_W>=0",
+          "W_total>=Delta_W",
+          "Delta_W*(A_b*loss+A_a*omega*xi_a)==W_total*A_a*omega*xi_a"
+        ]
+      }
+    ],
+    "params": {
+      "phi": {
+        "unit": "1",
+        "bounds": [
+          "0",
+          "1"
+        ]
+      },
+      "rho": {
+        "unit": "1",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "nu_c": {
+        "unit": "1",
+        "bounds": [
+          "-1",
+          "1/2"
+        ]
+      },
+      "bone_levels": {
+        "unit": "1",
+        "bounds": [
+          "2",
+          "2"
+        ]
+      },
+      "A_b": {
+        "unit": "m**2",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "A_a": {
+        "unit": "m**2",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "L": {
+        "unit": "m",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "E_a": {
+        "unit": "Pa",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "xi_a": {
+        "unit": "Pa*s",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "omega": {
+        "unit": "1/s",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "epsilon": {
+        "unit": "1",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      }
+    },
+    "conditions": [
+      "phi>0",
+      "phi<1",
+      "rho>0",
+      "nu_c>-1",
+      "nu_c<1/2",
+      "bone_levels==2",
+      "A_b>0",
+      "A_a>=0",
+      "L>0",
+      "E_a>0",
+      "xi_a>0",
+      "omega>0",
+      "epsilon>=0"
+    ]
+  },
+  "reference": {
+    "objects": [
+      {
+        "name": "FixedFrequencyConstituents",
+        "scale": "constituent",
+        "fields": {
+          "Em": "Pa",
+          "u": "Pa",
+          "v": "Pa"
+        },
+        "bounds": {
+          "Em": [
+            "0",
+            "inf"
+          ],
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "Em>0",
+          "u>0",
+          "v>=0"
+        ]
+      },
+      {
+        "name": "EndGapTransfer",
+        "scale": "platelet_end_gap",
+        "fields": {
+          "Em": "Pa",
+          "u": "Pa",
+          "v": "Pa",
+          "alpha": "1"
+        },
+        "bounds": {
+          "Em": [
+            "0",
+            "inf"
+          ],
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ],
+          "alpha": [
+            "1",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "Em>0",
+          "u>0",
+          "v>=0",
+          "alpha>1",
+          "alpha*((1-nu_c)*phi*rho)==((1-nu_c)*phi*rho+8)"
+        ]
+      },
+      {
+        "name": "LocalTransferCompliance",
+        "scale": "platelet_overlap",
+        "fields": {
+          "Em": "Pa",
+          "u": "Pa",
+          "v": "Pa",
+          "B": "1"
+        },
+        "bounds": {
+          "Em": [
+            "0",
+            "inf"
+          ],
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ],
+          "B": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "Em>0",
+          "u>0",
+          "v>=0",
+          "B>0",
+          "B*((1-nu_c)*phi*rho+8)*rho*phi==4*(1-phi)*(1-nu_c)"
+        ]
+      },
+      {
+        "name": "Level1Compliance",
+        "scale": "hierarchy_level_1",
+        "fields": {
+          "u": "Pa",
+          "v": "Pa",
+          "B": "1",
+          "J1_real": "1/Pa",
+          "J1_imag": "1/Pa"
+        },
+        "bounds": {
+          "u": [
+            "0",
+            "inf"
+          ],
+          "v": [
+            "0",
+            "inf"
+          ],
+          "B": [
+            "0",
+            "inf"
+          ],
+          "J1_real": [
+            "0",
+            "inf"
+          ],
+          "J1_imag": [
+            "-inf",
+            "0"
+          ]
+        },
+        "conditions": [
+          "u>0",
+          "v>=0",
+          "B>0",
+          "J1_real>0",
+          "J1_imag<=0",
+          "B*((1-nu_c)*phi*rho+8)*rho*phi==4*(1-phi)*(1-nu_c)",
+          "J1_imag*(u**2+v**2)==-B*v",
+          "J1_real*(u**2+v**2)>B*u"
+        ]
+      },
+      {
+        "name": "Level2Compliance",
+        "scale": "hierarchy_level_2",
+        "fields": {
+          "J2_real": "1/Pa",
+          "J2_imag": "1/Pa"
+        },
+        "bounds": {
+          "J2_real": [
+            "0",
+            "inf"
+          ],
+          "J2_imag": [
+            "-inf",
+            "0"
+          ]
+        },
+        "conditions": [
+          "J2_real>0",
+          "J2_imag<=0"
+        ]
+      },
+      {
+        "name": "CyclicResponse",
+        "scale": "macroscopic_response",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss"
+        ]
+      },
+      {
+        "name": "AxialGeometryAndDrive",
+        "scale": "specimen_geometry_and_prescribed_harmonic_drive",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "V_b": "m**3",
+          "V_a": "m**3",
+          "V_total": "m**3",
+          "x_amplitude": "m",
+          "strain_rate_imag": "1/s"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "V_b": [
+            "0",
+            "inf"
+          ],
+          "V_a": [
+            "0",
+            "inf"
+          ],
+          "V_total": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "strain_rate_imag": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "V_b==A_b*L",
+          "V_a==A_a*L",
+          "V_total==V_b+V_a",
+          "x_amplitude==L*epsilon",
+          "strain_rate_imag==omega*epsilon"
+        ]
+      },
+      {
+        "name": "AxialBranchConstitutivePair",
+        "scale": "product_of_bone_and_ligament_harmonic_constitutive_responses",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "V_b": "m**3",
+          "V_a": "m**3",
+          "V_total": "m**3",
+          "x_amplitude": "m",
+          "strain_rate_imag": "1/s",
+          "added_loss": "Pa",
+          "sigma_b_real": "Pa",
+          "sigma_b_imag": "Pa",
+          "sigma_a_real": "Pa",
+          "sigma_a_imag": "Pa"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "V_b": [
+            "0",
+            "inf"
+          ],
+          "V_a": [
+            "0",
+            "inf"
+          ],
+          "V_total": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "strain_rate_imag": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "sigma_b_real": [
+            "0",
+            "inf"
+          ],
+          "sigma_b_imag": [
+            "0",
+            "inf"
+          ],
+          "sigma_a_real": [
+            "0",
+            "inf"
+          ],
+          "sigma_a_imag": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "V_b==A_b*L",
+          "V_a==A_a*L",
+          "V_total==V_b+V_a",
+          "x_amplitude==L*epsilon",
+          "strain_rate_imag==omega*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "sigma_b_real==storage*epsilon",
+          "sigma_b_imag==loss*epsilon",
+          "sigma_a_real==E_a*epsilon",
+          "sigma_a_imag==xi_a*strain_rate_imag",
+          "sigma_a_imag==added_loss*epsilon"
+        ]
+      },
+      {
+        "name": "AxialBranchForcePair",
+        "scale": "product_of_axial_branch_forces",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "V_b": "m**3",
+          "V_a": "m**3",
+          "V_total": "m**3",
+          "x_amplitude": "m",
+          "strain_rate_imag": "1/s",
+          "added_loss": "Pa",
+          "F_b_real": "N",
+          "F_b_imag": "N",
+          "F_a_real": "N",
+          "F_a_imag": "N"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "V_b": [
+            "0",
+            "inf"
+          ],
+          "V_a": [
+            "0",
+            "inf"
+          ],
+          "V_total": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "strain_rate_imag": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "F_b_real": [
+            "0",
+            "inf"
+          ],
+          "F_b_imag": [
+            "0",
+            "inf"
+          ],
+          "F_a_real": [
+            "0",
+            "inf"
+          ],
+          "F_a_imag": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "V_b==A_b*L",
+          "V_a==A_a*L",
+          "V_total==V_b+V_a",
+          "x_amplitude==L*epsilon",
+          "strain_rate_imag==omega*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "F_b_real==A_b*storage*epsilon",
+          "F_b_imag==A_b*loss*epsilon",
+          "F_a_real==A_a*E_a*epsilon",
+          "F_a_imag==A_a*added_loss*epsilon"
+        ]
+      },
+      {
+        "name": "AxialBranchEnergyCoefficients",
+        "scale": "branch_power_balance_and_cycle_work_coefficients",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "x_amplitude": "m",
+          "added_loss": "Pa",
+          "F_b_real": "N",
+          "F_b_imag": "N",
+          "F_a_real": "N",
+          "F_a_imag": "N",
+          "U_a_peak": "J",
+          "P_a_cs": "J/s",
+          "D_a_ss": "J/s",
+          "Q_b": "J",
+          "Q_a": "J"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "F_b_real": [
+            "0",
+            "inf"
+          ],
+          "F_b_imag": [
+            "0",
+            "inf"
+          ],
+          "F_a_real": [
+            "0",
+            "inf"
+          ],
+          "F_a_imag": [
+            "0",
+            "inf"
+          ],
+          "U_a_peak": [
+            "0",
+            "inf"
+          ],
+          "P_a_cs": [
+            "-inf",
+            "0"
+          ],
+          "D_a_ss": [
+            "0",
+            "inf"
+          ],
+          "Q_b": [
+            "0",
+            "inf"
+          ],
+          "Q_a": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "x_amplitude==L*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "F_b_real==A_b*storage*epsilon",
+          "F_b_imag==A_b*loss*epsilon",
+          "F_a_real==A_a*E_a*epsilon",
+          "F_a_imag==A_a*added_loss*epsilon",
+          "2*U_a_peak==A_a*L*E_a*epsilon**2",
+          "P_a_cs==-omega*x_amplitude*F_a_real",
+          "P_a_cs==-2*omega*U_a_peak",
+          "D_a_ss==omega*x_amplitude*F_a_imag",
+          "Q_b==x_amplitude*F_b_imag",
+          "Q_a==x_amplitude*F_a_imag",
+          "D_a_ss==omega*Q_a"
+        ]
+      },
+      {
+        "name": "AssemblyHarmonicWorkCoefficients",
+        "scale": "plate_equilibrium_dynamic_stiffness_and_work_addition",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "x_amplitude": "m",
+          "added_loss": "Pa",
+          "F_total_real": "N",
+          "F_total_imag": "N",
+          "K_total_storage": "N/m",
+          "K_total_loss": "N/m",
+          "Q_b": "J",
+          "Q_a": "J",
+          "Q_total": "J",
+          "P_total_cs": "J/s",
+          "P_total_ss": "J/s"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "x_amplitude": [
+            "0",
+            "inf"
+          ],
+          "added_loss": [
+            "0",
+            "inf"
+          ],
+          "F_total_real": [
+            "0",
+            "inf"
+          ],
+          "F_total_imag": [
+            "0",
+            "inf"
+          ],
+          "K_total_storage": [
+            "0",
+            "inf"
+          ],
+          "K_total_loss": [
+            "0",
+            "inf"
+          ],
+          "Q_b": [
+            "0",
+            "inf"
+          ],
+          "Q_a": [
+            "0",
+            "inf"
+          ],
+          "Q_total": [
+            "0",
+            "inf"
+          ],
+          "P_total_cs": [
+            "-inf",
+            "0"
+          ],
+          "P_total_ss": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "x_amplitude==L*epsilon",
+          "added_loss>0",
+          "added_loss==omega*xi_a",
+          "K_total_storage>0",
+          "K_total_loss>=0",
+          "L*K_total_storage==A_b*storage+A_a*E_a",
+          "L*K_total_loss==A_b*loss+A_a*added_loss",
+          "F_total_real==x_amplitude*K_total_storage",
+          "F_total_imag==x_amplitude*K_total_loss",
+          "Q_b==A_b*L*loss*epsilon**2",
+          "Q_a==A_a*L*added_loss*epsilon**2",
+          "Q_total==Q_b+Q_a",
+          "Q_total==x_amplitude*F_total_imag",
+          "P_total_cs==-omega*x_amplitude*F_total_real",
+          "P_total_ss==omega*Q_total"
+        ]
+      },
+      {
+        "name": "AssemblyResponse",
+        "scale": "requested_harmonic_and_cycle_work_readouts",
+        "fields": {
+          "storage": "Pa",
+          "loss": "Pa",
+          "loss_factor": "1",
+          "F_total_real": "N",
+          "F_total_imag": "N",
+          "K_total_storage": "N/m",
+          "K_total_loss": "N/m",
+          "W_total": "J",
+          "Delta_W": "J"
+        },
+        "bounds": {
+          "storage": [
+            "0",
+            "inf"
+          ],
+          "loss": [
+            "0",
+            "inf"
+          ],
+          "loss_factor": [
+            "0",
+            "inf"
+          ],
+          "F_total_real": [
+            "0",
+            "inf"
+          ],
+          "F_total_imag": [
+            "0",
+            "inf"
+          ],
+          "K_total_storage": [
+            "0",
+            "inf"
+          ],
+          "K_total_loss": [
+            "0",
+            "inf"
+          ],
+          "W_total": [
+            "0",
+            "inf"
+          ],
+          "Delta_W": [
+            "0",
+            "inf"
+          ]
+        },
+        "conditions": [
+          "storage>0",
+          "loss>=0",
+          "loss_factor>=0",
+          "loss_factor*storage==loss",
+          "K_total_storage>0",
+          "K_total_loss>=0",
+          "L*K_total_storage==A_b*storage+A_a*E_a",
+          "L*K_total_loss==A_b*loss+A_a*omega*xi_a",
+          "F_total_real==L*epsilon*K_total_storage",
+          "F_total_imag==L*epsilon*K_total_loss",
+          "W_total>=0",
+          "Delta_W>=0",
+          "W_total>=Delta_W",
+          "Delta_W*(A_b*loss+A_a*omega*xi_a)==W_total*A_a*omega*xi_a"
+        ]
+      }
+    ],
+    "params": {
+      "phi": {
+        "unit": "1",
+        "bounds": [
+          "0",
+          "1"
+        ]
+      },
+      "rho": {
+        "unit": "1",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "nu_c": {
+        "unit": "1",
+        "bounds": [
+          "-1",
+          "1/2"
+        ]
+      },
+      "bone_levels": {
+        "unit": "1",
+        "bounds": [
+          "2",
+          "2"
+        ]
+      },
+      "A_b": {
+        "unit": "m**2",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "A_a": {
+        "unit": "m**2",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "L": {
+        "unit": "m",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "E_a": {
+        "unit": "Pa",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "xi_a": {
+        "unit": "Pa*s",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "omega": {
+        "unit": "1/s",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      },
+      "epsilon": {
+        "unit": "1",
+        "bounds": [
+          "0",
+          "inf"
+        ]
+      }
+    },
+    "conditions": [
+      "phi>0",
+      "phi<1",
+      "rho>0",
+      "nu_c>-1",
+      "nu_c<1/2",
+      "bone_levels==2",
+      "A_b>0",
+      "A_a>=0",
+      "L>0",
+      "E_a>0",
+      "xi_a>0",
+      "omega>0",
+      "epsilon>=0"
+    ],
+    "src": "FixedFrequencyConstituents",
+    "dst": "AssemblyResponse",
+    "outputs": {
+      "storage": "phi**2*Em*rho*((1-nu_c)*phi*rho+8)*(rho*((1-nu_c)*phi*rho+8)*(u**2+v**2)+4*Em*(1-phi**2)*(1-nu_c)*u)/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)",
+      "loss": "4*phi**2*Em**2*rho*((1-nu_c)*phi*rho+8)*(1-phi**2)*(1-nu_c)*v/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)",
+      "loss_factor": "4*Em*(1-phi**2)*(1-nu_c)*v/(rho*((1-nu_c)*phi*rho+8)*(u**2+v**2)+4*Em*(1-phi**2)*(1-nu_c)*u)",
+      "F_total_real": "epsilon*(A_b*phi**2*Em*rho*((1-nu_c)*phi*rho+8)*(rho*((1-nu_c)*phi*rho+8)*(u**2+v**2)+4*Em*(1-phi**2)*(1-nu_c)*u)/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)+A_a*E_a)",
+      "F_total_imag": "epsilon*(A_b*4*phi**2*Em**2*rho*((1-nu_c)*phi*rho+8)*(1-phi**2)*(1-nu_c)*v/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)+A_a*omega*xi_a)",
+      "K_total_storage": "(A_b*phi**2*Em*rho*((1-nu_c)*phi*rho+8)*(rho*((1-nu_c)*phi*rho+8)*(u**2+v**2)+4*Em*(1-phi**2)*(1-nu_c)*u)/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)+A_a*E_a)/L",
+      "K_total_loss": "(A_b*4*phi**2*Em**2*rho*((1-nu_c)*phi*rho+8)*(1-phi**2)*(1-nu_c)*v/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)+A_a*omega*xi_a)/L",
+      "W_total": "pi*L*epsilon**2*(A_b*4*phi**2*Em**2*rho*((1-nu_c)*phi*rho+8)*(1-phi**2)*(1-nu_c)*v/((rho*((1-nu_c)*phi*rho+8)*u+4*Em*(1-phi**2)*(1-nu_c))**2+(rho*((1-nu_c)*phi*rho+8)*v)**2)+A_a*omega*xi_a)",
+      "Delta_W": "pi*A_a*L*omega*xi_a*epsilon**2"
+    },
+    "required_objects": [
+      "FixedFrequencyConstituents",
+      "EndGapTransfer",
+      "LocalTransferCompliance",
+      "Level1Compliance",
+      "Level2Compliance",
+      "CyclicResponse",
+      "AxialGeometryAndDrive",
+      "AxialBranchConstitutivePair",
+      "AxialBranchForcePair",
+      "AxialBranchEnergyCoefficients",
+      "AssemblyHarmonicWorkCoefficients",
+      "AssemblyResponse"
+    ],
+    "required_maps": [
+      "end_gap_tension_correction",
+      "overlap_shear_compliance",
+      "level1_platelet_balance",
+      "level2_self_similar_balance",
+      "terminal_modulus_readout"
+    ],
+    "assumptions": [
+      "The requested comparison is total dissipated work per cycle against the unchanged bone specimen at the same prescribed epsilon and omega. The other requested readouts are total axial force, complex axial dynamic stiffness, and all three original bone outputs. Force and stiffness are represented by real and imaginary coordinates, not by additional scalar observables such as an assembly loss factor.",
+      "The category is that of SI-typed constrained subsets of finite real-coordinate spaces and total type-correct static maps, indexed by admissible shared parameters. Composition is value substitution. Shared parameters remain available unchanged at every interface; equivalently, totalizing the parameterized maps gives an identity carry on the common parameter record. Thus the independent extension controls are not discarded while the frozen parent is evaluated.",
+      "The six original objects, their fields, bounds and conditions are retained. The original parameter domains are retained. The global condition nu_c<1/2 is written equivalently as 2*nu_c<1 solely to meet the division-free comparison syntax. The singleton bookkeeping parameter bone_levels fixes the selected finite instance to N=2; it is not a new adjustable parent control. The hierarchy uses common phi, rho, nu_c, u and v, and its reduced total hard fraction is phi**2.",
+      "The five required maps retain their frozen contracts. end_gap_tension_correction carries Em,u,v and assigns alpha=1+8/((1-nu_c)*phi*rho). overlap_shear_compliance carries Em,u,v and assigns B=4*(1-phi)/(alpha*rho**2*phi**2). Their original sources and destinations are unchanged.",
+      "The remaining frozen maps also remain unchanged. level1_platelet_balance carries u,v,B and assigns J1_real=1/(phi*Em)+B*u/(u**2+v**2), J1_imag=-B*v/(u**2+v**2). level2_self_similar_balance assigns J2_real=J1_real/phi+B*u/(u**2+v**2), J2_imag=J1_imag/phi-B*v/(u**2+v**2). terminal_modulus_readout assigns storage=J2_real/(J2_real**2+J2_imag**2), loss=-J2_imag/(J2_real**2+J2_imag**2), loss_factor=-J2_imag/J2_real. No added material property enters these maps.",
+      "Physical diagram: fixed-frequency constituents feed the product of overlap shear and intact end-gap tension; these coupled local branches enter platelet equilibrium and strain compatibility, which produce level-1 compliance and then level-2 compliance through the same cell law. Terminal inversion gives CyclicResponse. Outside the bone, the product of this unchanged bone response and the exterior normal Kelvin-Voigt response is driven by the common plate displacement. Their separate forces feed plate equilibrium, while their powers feed the cycle-work sum. The sequential required_objects list serializes this diagram for verification; neither the five parent maps nor the two exterior constitutive branches are five or two serial mechanical elements.",
+      "Em,u,v are supplied constituent values at the single selected frequency and fixed environment. They do not define an unprovided frequency sweep or arbitrary-history rheology. The static objects encode harmonic response coefficients, not a memoryless instantaneous bone stress law. Transient or arbitrary-history bone prediction would require additional constitutive memory information and is outside this reference.",
+      "The primary Appendix, pages 4-5, supplies l=rho*h, h_c=l_c and the small-gap approximation phi approximately h/(h+h_c). Within that reduced geometry, h_c/h=(1-phi)/phi and l_c/l=(1-phi)/(phi*rho). The latter ratio must be small for physical applicability. Absolute cell lengths are eliminated by these ratios, not replaced by fitted numbers. These physical restrictions do not narrow the frozen algebraic parent domains.",
+      "Retain the matrix isotropic real-Poisson closure. Its normal modulus coordinates are 2*(1+nu_c)*u and 2*(1+nu_c)*v. Plane stress through thickness together with the accepted approximate zero in-plane transverse strain gives the normal coefficient E_c_star/(1-nu_c**2). A laterally free or cracked gap is a different model and is excluded.",
+      "The retained local laws can be checked before elimination using an arbitrary transfer-strain phasor with real coordinates gamma_real,gamma_imag, which are proof-local variables rather than additional interface controls. Overlap stress coordinates are u*gamma_real-v*gamma_imag and u*gamma_imag+v*gamma_real. With h_c=l_c, gap strain is twice the transfer strain divided by phi, and gap stress coordinates are the overlap stress coordinates multiplied by 4/((1-nu_c)*phi). Platelet equilibrium gives sigma_m=sigma_c+rho*tau_c and sigma_n=phi*(sigma_m+sigma_c)/2. Consequently sigma_m+sigma_c=alpha*rho*mu_c_star*gamma_c_hat. Both overlap and gap terms remain present in alpha and B.",
+      "The primary compatible-strain law is epsilon_n=(sigma_m+sigma_c)/(2*E_prev_star)+2*gamma_c_hat*h_c/l. Substitution of the preceding stress sum and reduced geometry gives the effective compliance 1/E_n_star=1/(phi*E_prev_star)+B/mu_c_star. This is an explicitly derived cell-level effective law, not a local constitutive law for either constituent. With A=alpha*rho**2 and k=4*(1-phi)/phi, its equivalent modulus form is E_n_star=A*phi*mu_c_star*E_prev_star/(A*mu_c_star+k*E_prev_star). The coefficient identity extends to zero excitation by linearity; no map divides by an actual strain amplitude.",
+      "Primary Equation 1, page 2, is used exactly within its micromechanical approximations. The successive-level rule is J_real_next=J_real/phi+B*u/(u**2+v**2), J_imag_next=J_imag/phi-B*v/(u**2+v**2), initialized by J0_real=1/Em and J0_imag=0. No small-loss expansion, optimum-aspect-ratio relation or damping figure of merit replaces this rule.",
+      "The root output expressions were independently derived from the physical recurrence and force-work balance. For this derivation only, abbreviate t_g=rho*((1-nu_c)*phi*rho+8) and g_weight=4*(1-phi**2)*(1-nu_c). Eliminating alpha gives B=4*(1-phi)*(1-nu_c)/(phi*t_g). Two compliance steps give J2_star=1/(phi**2*Em)+g_weight/(phi**2*t_g*mu_c_star), hence E2_star=phi**2*Em*t_g*mu_c_star/(t_g*mu_c_star+Em*g_weight). Complex-conjugate multiplication gives storage=phi**2*Em*t_g*(t_g*(u**2+v**2)+Em*g_weight*u)/((t_g*u+Em*g_weight)**2+(t_g*v)**2), loss=phi**2*Em**2*t_g*g_weight*v/((t_g*u+Em*g_weight)**2+(t_g*v)**2), and their ratio. The outputs expand both abbreviations completely; neither is an undeclared field or parameter.",
+      "Uniform overlap shear, perfect load transfer, intact gaps and small local strains remain conditional physical assumptions of the primary model. The imposed macroscopic amplitude must also keep amplified local transfer strains in the linear regime. The frozen algebraic domains alone do not certify the small-gap or uniform-shear approximation for every parameter tuple.",
+      "The two exterior branches have reference volumes V_b=A_b*L and V_a=A_a*L. Added volume is allowed; neither A_b nor the bone constitution is replaced by a combined-area average. Choose the harmonic phase origin so that the common macroscopic strain is epsilon*cos(omega*t). Its actual derivative is -omega*epsilon*sin(omega*t), and relative plate displacement is L*epsilon*cos(omega*t). The static rate coordinate strain_rate_imag=omega*epsilon represents this derivative in the exp(i*omega*t) convention. It is not an invented time derivative of an interface map.",
+      "Only the normal constitutive law from source_2, page 3, Equation 2.1, is transferred: sigma_L, E_L, xi and its normal strain become sigma_a, E_a, xi_a and the ligament strain, with units Pa, Pa, Pa*s and 1. Under the prescribed harmonic strain, the ligament modulus has real coordinate E_a and imaginary coordinate added_loss=omega*xi_a. E_a and xi_a remain symbolic. No fitted values, shear law, suture geometry, suture hierarchy or wave model are transferred.",
+      "The added ligament is conditionally a stable two-sided linear axial element over the small signed cycle. It must not become slack, buckle, slip, fracture or lose its attachment. Its bulk normal law is uniaxial; the bone's internal transverse restraint is not imposed along the ligament. Common nonrotating rigid plates impose equal axial strains and phase, not equality between ligament strain and microscopic bone shear strain.",
+      "There is no lateral contact, side bonding, interbranch shear transfer or Poisson-mediated coupling. End-induced transverse constraints are confined to negligible end regions. The original bone internal restraint is unchanged. Any reaction moments needed to prevent plate rotation do no rotational work. Branch and plate inertia and resonance are negligible at the selected frequency and dimensions.",
+      "For any reported stress or force phasor coordinates, the physical waveform is real_coordinate*cos(omega*t)-imag_coordinate*sin(omega*t). Thus the actual force is F_total_real*cos(omega*t)-F_total_imag*sin(omega*t). Traction integration gives F_b=A_b*sigma_b and F_a=A_a*sigma_a. Quasistatic plate equilibrium adds these forces, not stresses. External power is total force times the rate of relative plate displacement; work is not counted once for each plate.",
+      "The added interfaces are computable consecutively. AxialGeometryAndDrive carries the complete bone record and evaluates geometry and drive coefficients. AxialBranchConstitutivePair carries those fields and adds the two stress phasors and added_loss. AxialBranchForcePair multiplies the preceding stress coordinates by their respective areas while retaining geometry, drive, bone outputs and added_loss. No constitutive quantity needed for subsequent stiffness evaluation is lost when epsilon=0.",
+      "AxialBranchEnergyCoefficients evaluates U_a_peak=V_a*E_a*epsilon**2/2, P_a_cs=-omega*x_amplitude*F_a_real, D_a_ss=omega*x_amplitude*F_a_imag, Q_b=x_amplitude*F_b_imag and Q_a=x_amplitude*F_a_imag. The ligament energy waveform is U_a_peak*cos(omega*t)**2. Its power waveform is P_a_cs*cos(omega*t)*sin(omega*t)+D_a_ss*sin(omega*t)**2. The equality P_a_cs=-2*omega*U_a_peak is the recoverable-energy contribution, and D_a_ss=V_a*xi_a*(omega*epsilon)**2 is the dissipative contribution. These are algebraic coefficients of the actual normal-law power balance. No instantaneous bone stored-energy formula is invented from storage alone.",
+      "Over the period 2*pi/omega, the cosine-sine term has zero integral and the sine-squared term has integral pi/omega. Therefore W_b=pi*Q_b, W_a=pi*Q_a, W_total=pi*(Q_b+Q_a), and Delta_W=pi*Q_a. The Q fields have units J and are cycle work divided by pi. They expose work addition using division-free algebraic invariants; the terminal interface alone converts them to actual work in J. Periodic steady state returns stored mechanical energy after each cycle.",
+      "AssemblyHarmonicWorkCoefficients sums the preceding force coordinates and work coefficients. Its stiffness coordinates are computed from the retained constitutive quantities as (A_b*storage+A_a*E_a)/L and (A_b*loss+A_a*added_loss)/L, rather than by division by a possibly zero displacement amplitude. Consequently W_total=pi*(L*epsilon)**2*K_total_loss, with stiffness in N/m. P_total_cs and P_total_ss are the coefficients of the actual external power waveform.",
+      "The gain is a consequence, not an input premise: Delta_W=pi*A_a*L*omega*xi_a*epsilon**2. Given the declared positive L, omega and xi_a, it is strictly positive when A_a>0 and epsilon>0. Bone loss may be zero. At epsilon=0 all forces and cycle works vanish, while stiffness remains defined. At A_a=0 the added force, stiffness, energy and work contributions vanish, and total force, stiffness and work reduce to the bone-only values. No denominator requires A_a>0 or epsilon>0.",
+      "All original denominators remain nonzero: phi,rho,Em,u are positive, 1-nu_c and 1-nu_c**2 are positive, u**2+v**2 is positive, and the propagated real compliance is positive. The independently eliminated output denominators are positive because t_g>0, g_weight>0 and t_g*u+Em*g_weight>0. The added stiffness denominator L is positive. The declared domains are nonempty, including feature removal and zero-amplitude cases. Nonnegative output bounds are established from the formulas, not used to assume strict gain.",
+      "Every appended interface carries storage, loss and loss_factor unchanged. Projection of the appended evaluator onto these coordinates is exactly the original CyclicResponse record, and the parent composition is untouched. This is projection preservation by static substitution, not a dynamical-system morphism or an experimental equivalence claim.",
+      "AssemblyResponse is a terminal observation codomain, not a claim that every tuple satisfying its necessary algebraic conditions is reachable. Its exact reachable work values are specified by the independently derived outputs and the final assignments W_total=pi*Q_total and Delta_W=pi*Q_a. No downstream physical inference uses arbitrary terminal tuples. This avoids introducing a forbidden pi parameter or using pi in object conditions; all physical intermediate interfaces retain their full algebraic invariants.",
+      "Environmental conditions and material coefficients are fixed during the cycle. Self-heating feedback is negligible, not dissipation itself: the calculated mechanical loss is converted to heat without a modeled temperature-dependent change of properties. The displacement-controlled actuator supplies the additional work through its increased reaction force.",
+      "This is a conditional source-supported composition of the complete primary bone law with source_2's normal Kelvin-Voigt law. Biological examples and the supporting paper's separate wave and electromagnetic discussions do not add target observables. No increased assembly loss factor, fixed-mass or fixed-volume benefit, demonstrated fabrication, experimental validation of the combined system, or literature novelty is claimed. No physical relation is missing for the stated conditional fixed-frequency calculation."
+    ],
+    "physical_relation_coverage": {
+      "r_harmonic": [
+        "FixedFrequencyConstituents",
+        "CyclicResponse",
+        "AxialGeometryAndDrive",
+        "AxialBranchConstitutivePair",
+        "AssemblyResponse"
+      ],
+      "r_constituent": [
+        "FixedFrequencyConstituents",
+        "EndGapTransfer"
+      ],
+      "r_cell_geometry": [
+        "EndGapTransfer",
+        "LocalTransferCompliance"
+      ],
+      "r_matrix_normal_closure": [
+        "FixedFrequencyConstituents",
+        "EndGapTransfer"
+      ],
+      "r_overlap": [
+        "LocalTransferCompliance",
+        "Level1Compliance",
+        "Level2Compliance"
+      ],
+      "r_end_gap": [
+        "EndGapTransfer",
+        "LocalTransferCompliance"
+      ],
+      "r_platelet_balance": [
+        "LocalTransferCompliance",
+        "Level1Compliance",
+        "Level2Compliance"
+      ],
+      "r_local_compliance": [
+        "LocalTransferCompliance",
+        "Level1Compliance",
+        "Level2Compliance"
+      ],
+      "r_exact_coordinates": [
+        "LocalTransferCompliance",
+        "Level1Compliance",
+        "Level2Compliance"
+      ],
+      "r_hierarchy": [
+        "Level1Compliance",
+        "Level2Compliance"
+      ],
+      "r_terminal": [
+        "Level2Compliance",
+        "CyclicResponse"
+      ],
+      "r_frozen_path": [
+        "FixedFrequencyConstituents",
+        "EndGapTransfer",
+        "LocalTransferCompliance",
+        "Level1Compliance",
+        "Level2Compliance",
+        "CyclicResponse"
+      ],
+      "r_specimen_geometry": [
+        "AxialGeometryAndDrive",
+        "AxialBranchConstitutivePair",
+        "AxialBranchForcePair"
+      ],
+      "r_imposed_strain": [
+        "AxialGeometryAndDrive",
+        "AxialBranchConstitutivePair",
+        "AxialBranchForcePair"
+      ],
+      "r_added_normal_law": [
+        "AxialBranchConstitutivePair"
+      ],
+      "r_branch_forces": [
+        "AxialBranchConstitutivePair",
+        "AxialBranchForcePair"
+      ],
+      "r_parallel_balance": [
+        "AxialBranchForcePair",
+        "AssemblyHarmonicWorkCoefficients"
+      ],
+      "r_dynamic_stiffness": [
+        "AssemblyHarmonicWorkCoefficients",
+        "AssemblyResponse"
+      ],
+      "r_added_power_balance": [
+        "AxialBranchEnergyCoefficients"
+      ],
+      "r_cycle_work": [
+        "AxialBranchEnergyCoefficients",
+        "AssemblyHarmonicWorkCoefficients",
+        "AssemblyResponse"
+      ],
+      "r_gain_and_removal": [
+        "AssemblyHarmonicWorkCoefficients",
+        "AssemblyResponse"
+      ],
+      "r_extension_preservation": [
+        "CyclicResponse",
+        "AxialGeometryAndDrive",
+        "AxialBranchConstitutivePair",
+        "AxialBranchForcePair",
+        "AxialBranchEnergyCoefficients",
+        "AssemblyHarmonicWorkCoefficients",
+        "AssemblyResponse"
+      ]
+    },
+    "gaps": [],
+    "path": [
+      "end_gap_tension_correction",
+      "overlap_shear_compliance",
+      "level1_platelet_balance",
+      "level2_self_similar_balance",
+      "terminal_modulus_readout",
+      "axial_geometry_and_drive",
+      "axial_branch_constitutive_response",
+      "axial_branch_traction_forces",
+      "axial_branch_energy_balance",
+      "parallel_plate_assembly",
+      "assembly_cycle_work_readout"
+    ]
+  },
+  "gaps": []
+}

@@ -1,0 +1,19 @@
+{
+  "archive_id": "69702f8234698ea79729a27375ff3625d1853084f00dabec34fc3f1eb1ba6fc1",
+  "archive_manifest_sha256": "9d7eede33aa991fd4f823ad1fabeb381bf22da163f2325f7007a8cc8398e9859",
+  "candidate_sha256": "417d8a7ed30e8e9dde018208d4ae10812efc43920cdc0f82b5c55bdc3d7904d3",
+  "reference_sha256": "4d208c16e7694d146b4b147dbe7df710078a27fcfbb8ae5f4a8070e210414395",
+  "composition_certificate_sha256": "0de6f3836ad615ec6a0f3ca938749bb6e0ff1eaf5baa2ac279cd0564171eda68",
+  "behavior_certificate_sha256": "635306e7472058a3614e52eb8c974a168d1b36af111d81ac8c4dced136513a09",
+  "parent_ids": {
+    "suture_stiffness": "5dcda8b00a59b3f7b2e80b15e0c488c301347c8ab833ceed676f2b5e7f0d4b76"
+  },
+  "source_dois": [
+    "10.1103/PhysRevE.85.031901",
+    "10.1557/jmr.2014.175",
+    "10.1098/rspa.2022.0755"
+  ],
+  "source_review": "accepted in the archived study",
+  "corpus_novelty": "not_established",
+  "literature_novelty": "not_established"
+}
