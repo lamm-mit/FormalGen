@@ -1,4 +1,4 @@
-"""Composition registry: accepted compositions with their equations, diagrams and Lean certificates."""
+"""Store accepted compositions with their equations, diagrams, and Lean certificates."""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ FILES = dict(diagram='composition.png', equations='composition_laws.pdf', certif
 
 
 def typed(value):
-    """Keep typed data and equations. Prose and evidence links stay with the run records."""
+    """Remove evidence and reason fields from the mathematical records copied to the registry."""
     if isinstance(value, dict):
         return {k: typed(v) for k, v in value.items() if k not in ('evidence', 'reason')}
     return [typed(v) for v in value] if isinstance(value, list) else value
@@ -49,7 +49,7 @@ def replay(root, name, output):
 
 
 def read_mutation(entry):
-    """Check a portable mathematical record against its certificate provenance."""
+    """Check the saved mutation, reference, and certificate hashes."""
     entry = Path(entry)
     manifest = json.loads((entry/'manifest.json').read_text())
     for name, expected in manifest['files'].items():
@@ -63,8 +63,33 @@ def read_mutation(entry):
     return manifest
 
 
+def read_case(folder):
+    """Load the case files and check their hashes against the manifest."""
+    folder = Path(folder)
+    manifest = json.loads((folder/'manifest.json').read_text())
+    for name, expected in manifest['files'].items():
+        assert c.digest((folder/name).read_bytes()) == expected, 'Case artifact changed '+name
+    case = {name: json.loads((folder/(name+'.json')).read_text())
+            for name in ('candidate', 'reference', 'workflow', 'point', 'test', 'live', 'evidence', 'provenance', 'proofs')}
+    assert c.digest(case['candidate']) == manifest['candidate_sha256']
+    assert c.digest(case['reference']) == manifest['reference_sha256']
+    assert case['test']['model_sha256'] == manifest['candidate_sha256']
+    return dict(manifest=manifest, **case)
+
+
+def verify_case(folder, output):
+    """Compile fresh mathematical obligations using the case's supplied proof terms."""
+    from formalgen import verification
+    case = read_case(folder)
+    result = verification.verify(case['candidate'], case['reference'], {}, 'static_maps',
+                                 output, proofs=case['proofs'])
+    assert result['status'] == 'passed', result['errors']
+    verification.accepted(result, case['candidate'], case['reference'], {})
+    return result
+
+
 def corpus_discovery(folder, candidate, hypothesis, prior):
-    """Evaluate corpus discovery for a mutation whose behavior has passed."""
+    """Check the corpus-equivalence search after the mutation passes its behavior checks."""
     folder = Path(folder)
     result = dict(discovery_scope='corpus_relative', corpus_novelty='not_established', discovery_accepted=False)
     if not (folder/'corpus_screen.json').exists():

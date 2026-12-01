@@ -1,4 +1,4 @@
-"""Verify static map composition in Lean and render it with the shared view."""
+"""Generate and verify Lean proofs for static map compositions."""
 
 import ast
 from copy import deepcopy
@@ -75,7 +75,10 @@ def function_registry(objects):
     registry = {}
     for obj in objects:
         field_types = obj.get("types", {field: "Real" for field in obj["fields"]})
-        for function in obj.get("functions", []):
+        declarations = obj.get("functions", [])
+        if not isinstance(declarations, list):
+            raise ValueError("Functions need explicit mathematical laws or a list of typed function declarations")
+        for function in declarations:
             name, args = function["name"], function["args"]
             if (not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name)
                     or name in LEAN_KEYWORDS or name in LEAN_FUNCTION):
@@ -202,13 +205,18 @@ def guards(expression):
     return list(dict.fromkeys(rows))
 
 
-def unit_claims(expression, declarations, expected=None):
+class UnitSyntax(ValueError):
+    """A declared unit is not a Python product, quotient or power of SI units."""
+
+
+def unit_claims(expression, declarations, expected=None, functions=None):
     """Check dimensions over six SI exponents.
 
     In predicates, numeric terms in sums and comparisons take the adjacent unit.
     Numeric factors and divisors are dimensionless. Map outputs use explicit units.
     """
     units = json.loads(Path(__file__).with_name("units.json").read_text())
+    functions = functions or {}
     bases = ("m", "kg", "s", "K", "A", "mol")
     zero = "(0 : Fin 6 → ℚ)"
     source = str(expression).replace("^", "**")
@@ -220,12 +228,14 @@ def unit_claims(expression, declarations, expected=None):
                 return zero
             if isinstance(n, ast.Name):
                 if n.id in bases: return "(![" + ", ".join("1" if b == n.id else "0" for b in bases) + "] : Fin 6 → ℚ)"
+                if n.id not in units:
+                    raise UnitSyntax(f"Unknown unit {n.id}")
                 return unit(units[n.id])
             if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Pow):
                 return f"(({ast.literal_eval(n.right)} : ℚ) • {walk(n.left)})"
             if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Mult, ast.Div)):
                 return f"({walk(n.left)} {'+' if isinstance(n.op, ast.Mult) else '-'} {walk(n.right)})"
-            raise ValueError("Unsupported unit expression " + text)
+            raise UnitSyntax(f"Unit {text} is not a Python product, quotient or power of SI units, for example Pa, N*m, kg/m**3 or 1")
         return walk(ast.parse(str(text).replace("^", "**"), mode="eval").body)
     def equal(a, b):
         if a is not None and b is not None: claims.append(f"({a}) = ({b})")
@@ -252,6 +262,12 @@ def unit_claims(expression, declarations, expected=None):
             if isinstance(n.op, ast.Mult): return None if a is None or b is None else f"({a} + {b})"
             if isinstance(n.op, ast.Div): return None if a is None else f"({a} - {b or zero})"
             if isinstance(n.op, ast.Pow): return zero if ast.literal_eval(n.right)==0 else None if a is None else f"(({ast.literal_eval(n.right)} : ℚ) • {a})"
+        if isinstance(n, ast.Call) and n.func.id in functions:
+            signature = functions[n.func.id]
+            assert not n.keywords and len(n.args) == signature["arity"], "Function arity changed"
+            for argument, expected_unit in zip(n.args, signature["argument_units"]):
+                equal(walk(argument), unit(expected_unit))
+            return unit(signature["unit"])
         if isinstance(n, ast.Call) and len(n.args) == 1:
             a = walk(n.args[0])
             if n.func.id == "sqrt": return None if a is None else f"((1/2 : ℚ) • {a})"
@@ -283,7 +299,7 @@ def witness(fields, rows, constants=()):
 
 
 def emit_lean(candidate, reference):
-    """Emit the complete static contract. Only Lean proves its mathematical obligations."""
+    """Generate Lean definitions and proof obligations for the static model."""
     objects = {o['name']: o for o in candidate['objects']}
     maps = {m['name']: m for m in candidate['maps']}
     assert len(objects) == len(candidate['objects']) and len(maps) == len(candidate['maps'])
@@ -293,7 +309,11 @@ def emit_lean(candidate, reference):
     assert candidate.get('conditions',[]) == reference.get('conditions',candidate.get('conditions',[])), 'Frozen conditions changed'
     assert 'pi' not in params and all('pi' not in o['fields'] and not o['fields'].keys() & params.keys() for o in objects.values()), 'Coordinates and parameters must be distinct'
     assert not reference.get('regime_predicates'), 'Domain predicates need explicit mathematical laws'
-    assert all(not o.get('functions') for o in objects.values()), 'Functions need explicit mathematical laws'
+    functions = function_registry(objects.values())
+    assert all(f['type'] == 'Real' and set(f['declared_on']) == set(objects)
+               for f in functions.values()), 'Functions must be real and shared by every object'
+    assert not functions.keys() & (params.keys() | {k for o in objects.values() for k in o['fields']}), 'Function names must be distinct'
+    functions = {k: v | {'lean': f'p.f{i}'} for i, (k, v) in enumerate(functions.items())}
     path = candidate['path']; assert path
     assert path == reference['path'], 'Candidate path differs from frozen reference path'
     assert set(reference.get('required_maps', [])) <= maps.keys()
@@ -303,7 +323,7 @@ def emit_lean(candidate, reference):
     pnames = {k: f'p.c{i}' for i, k in enumerate(params)}
     types = {k: 'Real' for o in objects.values() for k in o['fields']} | {k:'Real' for k in params}
     names = lambda o: pnames | {k:f'x.c{i}' for i,k in enumerate(o['fields'])}
-    term = lambda text, scope: _term(text, scope, types)
+    term = lambda text, scope: _term(text, scope, types, functions=functions)
     conjunction = lambda rows: ' ∧ '.join(rows) or 'True'
     param_rows = conditions(dict(bounds={k:v['bounds'] for k,v in params.items() if v.get('bounds')}))
     param_rows += [f'{k} > 0' for k,v in params.items() if v.get('sign') == 'positive']
@@ -314,12 +334,15 @@ def emit_lean(candidate, reference):
             f'set_option maxHeartbeats {LEAN_MAX_HEARTBEATS}', 'set_option linter.unusedVariables false',
             'set_option linter.unusedTactic false', 'set_option linter.unreachableTactic false', 'set_option linter.unnecessarySeqFocus false']
     for name, fields in [('O0', params)] + [(labels[k],o['fields']) for k,o in objects.items()]:
-        text.append('@[ext] structure '+name+' where'+(''.join(f'\n  c{i} : ℝ' for i in range(len(fields))) or '\n  unit : Unit'))
-    text.append('def ValidParameters (p : O0) : Prop := '+conjunction([_condition(r,pnames,types) for r in param_rows]))
+        members = ''.join(f'\n  c{i} : ℝ' for i in range(len(fields)))
+        if name == 'O0':
+            members += ''.join(f'\n  f{i} : '+ ' → '.join(['ℝ']*(f['arity']+1)) for i,f in enumerate(functions.values()))
+        text.append('@[ext] structure '+name+' where'+(members or '\n  unit : Unit'))
+    text.append('def ValidParameters (p : O0) : Prop := '+conjunction([_condition(r,pnames,types,functions) for r in param_rows]))
     rows = {k:list(dict.fromkeys([g for r in conditions(o) for g in guards(r)] + conditions(o)))
             for k,o in objects.items()}
     for k,o in objects.items():
-        text.append(f'def Valid{labels[k]} (p : O0) (x : {labels[k]}) : Prop := '+conjunction([_condition(r,names(o),types) for r in rows[k]]))
+        text.append(f'def Valid{labels[k]} (p : O0) (x : {labels[k]}) : Prop := '+conjunction([_condition(r,names(o),types,functions) for r in rows[k]]))
     map_names = {}
     for i,(k,m) in enumerate(maps.items()):
         src, dst = objects[m['src']], objects[m['dst']]
@@ -378,15 +401,15 @@ def emit_lean(candidate, reference):
         lines += ['  | '+tactic for tactic in tactics]
         return '\n  '.join(lines)
     parameter_units = {k:v['unit'] for k,v in params.items()}
-    units = [claim for row in param_rows for claim in unit_claims(row,parameter_units)]
+    units = [claim for row in param_rows for claim in unit_claims(row,parameter_units,functions=functions)]
     units += [claim for k,o in objects.items() for row in rows[k]
-              for claim in unit_claims(row,o['fields'] | parameter_units)]
+              for claim in unit_claims(row,o['fields'] | parameter_units,functions=functions)]
     def expression_checks(label, owner, expressions, expected):
         obj = objects[owner]; ns = names(obj); guard_rows = [r for e in expressions.values() for r in guards(e)]
-        claim = conjunction([_condition(r,ns,types) for r in dict.fromkeys(guard_rows)])
+        claim = conjunction([_condition(r,ns,types,functions) for r in dict.fromkeys(guard_rows)])
         text.append(f'theorem defined_{label} (p : O0) (x : {labels[owner]}) (hp : ValidParameters p) (hx : Valid{labels[owner]} p x) : {claim} := by\n  {proof(owner,expressions.values())}')
         declarations = obj['fields'] | {k:v['unit'] for k,v in params.items()}
-        units.extend(r for k,e in expressions.items() for r in unit_claims(e,declarations,expected[k]))
+        units.extend(r for k,e in expressions.items() for r in unit_claims(e,declarations,expected[k],functions))
     for i,(k,m) in enumerate(maps.items()):
         expression_checks(f'map_{i}',m['src'],m['assignments'],objects[m['dst']]['fields'])
         text.append(f'theorem preserves_map_{i} (p : O0) (x : {labels[m["src"]]}) (hp : ValidParameters p) (hx : Valid{labels[m["src"]]} p x) : Valid{labels[m["dst"]]} p (map_{i} p x) := by\n  {proof(m["src"],m["assignments"].values())}')
@@ -395,7 +418,9 @@ def emit_lean(candidate, reference):
         expression_checks(f'field_{i}',row['object'],row['expressions'],row['units'])
     # Images of proved maps supply witnesses for all reachable domains.
     parameter_values = {k:term(v,{}) for k,v in zip(params,witness(params,param_rows))}
-    parameter_point = '⟨'+(', '.join(parameter_values.values()) or '()')+'⟩'
+    parameter_terms = list(parameter_values.values())
+    parameter_terms += ['(fun '+ ' '.join('_' for _ in range(f['arity'])) + ' => (0 : ℝ))' for f in functions.values()]
+    parameter_point = '⟨'+(', '.join(parameter_terms) or '()')+'⟩'
     reached = set()
     pending = list(objects)
     while pending:
@@ -548,7 +573,7 @@ def _axioms(compiler_output, exports):
 
 
 def repair_static_proof(candidate, reference, source, verification, response, output_root):
-    """Retain this entry point for saved experiments; use the shared proof-repair contract."""
+    """Apply proof replacements using the shared verification rules."""
     from formalgen.verification import repair_proof
     return repair_proof(candidate, reference, source or {}, verification, response, output_root)
 
@@ -594,7 +619,7 @@ def _artifact_matches(audit, role, value):
 
 def repair_failure(api, candidate, reference, source, verification, folder, study,
                    llm_model="gpt-6-astra"):
-    """Use the notebook's shared agent proof-revision loop."""
+    """Run the shared LLM loop for repairing failed Lean proofs."""
     from formalgen.composition import repair_proof_failure
     return repair_proof_failure(api,candidate,reference,source,verification,folder,study,llm_model)
 

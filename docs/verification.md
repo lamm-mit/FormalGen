@@ -1,19 +1,24 @@
-# Verification scope
+`verification.verify` generates Lean statements for a candidate and compiles their proofs against an independently derived reference. It writes `certificate.lean` and a verification record in `verification.json`. `verification.accepted` checks that this record reports success for the same candidate, reference, source record, and proof file before later stages reuse it.
 
-Lean accepts a mathematical claim under its declared assumptions. The version 2 contract checks definedness and dimensions in map expressions, domain predicates and bounds. It proves that each object has a point for some admissible parameter value, that every map sends its admissible domain into its codomain for every admissible parameter value, and that the selected composite equals the frozen reference. Proof revision can change proof terms while definitions and theorem statements remain fixed.
+| Check | Required evidence |
+|---|---|
+| Input identity | Matching candidate, reference, source, and certificate hashes |
+| Domains and expressions | Nonempty declared objects, defined expressions, matching dimensions, and maps that preserve target domains |
+| Composition | Agreement of the selected path with the reference and any additional declared route equations |
+| Category structure | All required object, arrow, identity, associativity, and family-arrow equality declarations |
+| Dynamics | Derivative, domain, and vector-field obligations for a `continuous_chain` |
+| Kernel audit | Successful compilation and allowed axiom dependencies for generated declarations and required foundations |
 
-Static objects are families of admissible sets over a fixed parameter space. Their arrows instantiate mathlib's category of functors from a discrete parameter category to types, and the composite-reference theorem is equality of family arrows. Dynamic morphisms preserve the state domain and satisfy the pointwise equation $`D\varphi(x)\,v(x,u)=w(\varphi(x),\psi(u))`$. Trajectory preservation follows from the chain rule, without asserting that trajectories exist. The [mathematical basis](mathematics.md) gives the category laws and diagram semantics.
+The axiom audit permits `propext`, `Classical.choice`, and `Quot.sound`. Dependencies on `sorryAx` or other unapproved axioms fail acceptance. The checker derives the required categorical declarations from the candidate, then compares them with the compiled proof. Supplementary Methods, section 5, of the paper defines the propositions and their quantifiers.
 
-The ambient family category has cartesian products. A renderer's separation of coordinate dependencies does not prove that a constrained domain factors as a product. Stacked boxes retain the joint domain constraints, and admission of a product object requires its own domain certificate.
+`lean/Static.lean` holds the parameter-indexed families of the algebraic route, and `lean/Dyn.lean` holds the dynamical morphisms. `formalgen/lean_static.py` generates expression and domain obligations. `formalgen/leangen.py` instantiates dynamic morphisms. `formalgen/verification.py` generates categorical declarations for the selected maps.
 
-Source fidelity is assessed separately against the supplied papers. Lean does not establish that a material follows the encoded constitutive law. A successful printer compilation also leaves material calibration, bonding, machine commissioning and experimental response open.
+Real division and several elementary functions are totalized in Lean. The generator therefore emits separate guards for their intended mathematical domains, including guards inside predicates. Dimension checks compare rational exponent vectors for metres, kilograms, seconds, kelvin, amperes, and moles. Equal dimensions establish neither equal physical quantities nor a numerical unit conversion. The nonemptiness obligation for each object asks for one parameter value and one state, so it permits empty domains at other parameter values.
 
-A mutation has two mathematical questions. The edited morphisms must form an admissible composition, and the claimed change in behavior must follow under the declared comparison regime. The shared regime matters. Added cycle work at fixed strain with added volume does not establish improvement at fixed mass or fixed applied force.
+Proof repair can replace proof terms and add proved helper lemmas. It cannot change generated definitions, assumptions, or existing theorem statements. Changing a mathematical claim requires generating and verifying a new certificate.
 
-Corpus discovery means absence from a declared corpus after a completed, recorded comparison. A known constitutive law does not by itself establish equivalence of an exact assembly. An incomplete screen does not establish absence. The five accepted research mutations therefore retain discovery status false.
+The output folder also contains `inputs.json` and `generated.lean`. The verification record stores the schema version, representation, input hashes, categorical checks, compiler output, and axiom dependencies. Later stages check this record without recompiling. Calling `verification.verify` recompiles the proof.
 
-The notebooks replay archived mathematical acceptance, reconstruct categorical edits and render their objects and morphisms. Recompiling a legacy certificate establishes only the statements printed in that certificate. It does not recertify its candidate under the version 2 contract, which requires newly generated obligations and a matching receipt. The registry graph distinguishes archived morphisms, certified reductions and links to common readouts.
+`composition.run` also requires source review and a check that the composition implements the declared physical relations. A standalone mathematical verification does not repeat the source review. Numerical agreement requires solver results, and experimental validation requires measurements.
 
-Spec and Comp check the projection numerically at sample stimuli and against process windows, as described in [fabrication.md](fabrication.md). A functor must act on objects and morphisms and preserve identities and composition. Those preservation properties have not been formalized for the fabrication translations.
-
-The hydraulic fracture example assumes a morphism from compartment forces to crack loading. Its Lean certificates establish the encoded composition and energy identities. Its numerical initiation result depends on the set of accessible crack interfaces. Allowing both mirrored interfaces changes the interpretation from a path-type switch to a change in deflection direction.
+`scripts/replay_certificates.py` recompiles archived certificates as written. `library.verify_case` generates the current obligations for a saved static example and compiles its supplied proof terms. Use the latter before running the notebook workflow.

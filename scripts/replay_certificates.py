@@ -1,4 +1,4 @@
-"""Replay every shared certificate in the pinned Lean environment."""
+"""Recompile every example certificate and audit its axiom dependencies."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
@@ -11,7 +11,7 @@ from formalgen.verification import audit_certificate
 
 
 def replay(path):
-    folder = ROOT/'results/proofs'/path.parent.name/path.stem
+    folder = ROOT/'results/proofs'/path.relative_to(ROOT/'examples').with_suffix('')
     folder.mkdir(parents=True, exist_ok=True)
     checked = audit_certificate(path, folder)
     save(folder/'verification.json', checked)

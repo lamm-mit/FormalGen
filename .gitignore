@@ -2,7 +2,8 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-.pytest_cache/
+.cache/
+.calculix-env/
 .DS_Store
 .secrets/
 .env
@@ -12,9 +13,15 @@ lean/.lake/
 build/
 dist/
 corpus/
+!/corpus/
+/corpus/*
+!/corpus/bioinspired.csv
+!/corpus/physics.csv
+!/corpus/search_queries.txt
 results/
+output/
+*.bundle
 *.pdf
 !examples/**/*.pdf
 
-!docs/tutorials/**/*.gcode
 *.log

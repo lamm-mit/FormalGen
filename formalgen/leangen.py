@@ -2,9 +2,8 @@ from functools import reduce as fold
 from itertools import product
 import sympy as sp
 import re
-from formalgen.lean_static import _term as literal_term
+from formalgen.lean_static import _term as literal_term, _condition
 from formalgen.leanexpr import _lean_term, lean_theorems, tangents, tan_derivative
-from formalgen.domains import interval
 from formalgen.leanbounds import trig_facts
 
 
@@ -43,7 +42,9 @@ def lean_genome(genome):
         (f'{names[k]} ≤ {_lean_term(sp.Rational(str(hi)), {}, {})}' if hi != sp.oo else 'True') + ')'
         for k, (lo, hi) in intervals.items())
     declarations += ''.join(f' (hpos{names[k]} : 0 < {names[k]})' for k in positive)
-    args = ' '.join(list(names.values()) + list(function_names.values()) + ['hp'+names[k] for k in intervals] + ['hpos'+names[k] for k in positive])
+    family = genome.objects[0].provenance.get('parameter_conditions', [])
+    declarations += ''.join(f' (hpc{i} : {_condition(c, names, dict.fromkeys(names, "Real"))})' for i,c in enumerate(family))
+    args = ' '.join(list(names.values()) + list(function_names.values()) + ['hp'+names[k] for k in intervals] + ['hpos'+names[k] for k in positive] + [f'hpc{i}' for i in range(len(family))])
     call = lambda name: f'({name} {args})' if args else name
     vector = lambda entries: '(fun j => match j.val with ' + ' '.join(
         f'| {i} => {v}' for i,v in enumerate(entries[:-1])) + f' | _ => {entries[-1]})' if entries else 'Fin.elim0'
@@ -162,7 +163,7 @@ def lean_genome(genome):
         denominators = list(m.alpha.values()) + list(m.src.f.values()) + list(m.dst.f.values())
         divisors = [p.base for v in denominators for p in sp.preorder_traversal(v) if p.is_Pow and p.exp.is_negative]
         nonzero = [k for k in sorted(set(m.src.params) | set(m.dst.params)) if (k in positive or k in intervals and intervals[k][0] > 0) and any(sp.Symbol(k) in d.free_symbols for d in divisors)]
-        proof = lean_theorems(m, nonzero).replace('import Prelude\n', '').replace('namespace Generated', f'namespace Edge{i}').replace('end Generated', f'end Edge{i}')
+        proof = lean_theorems(m, nonzero, family).replace('import Prelude\n', '').replace('namespace Generated', f'namespace Edge{i}').replace('end Generated', f'end Edge{i}')
         if genome.functor and genome.functor.get('inverses'): proof = proof.replace('field_simp [', 'field_simp only [')
         text += [proof]
         record = dict(square=getattr(m, 'name', '') or f'{m.src.name} → {m.dst.name}', dynmorc='instantiated', term=f'm{i}', line_start=line_start)
@@ -239,7 +240,7 @@ def lean_genome(genome):
         local_params = sorted(set(m.src.params) | set(m.dst.params))
         local_functions = {f['name']: f for o in (m.src,m.dst) for f in o.functions}
         theorem_args = [f'(fun r => x r {j})' for j in range(len(states))] + [f'(fun r => e r {j})' for j in range(len(m.src.env))]
-        theorem_args += [names[k] for k in local_params] + [function_names[k] for k in local_functions] + ['t']
+        theorem_args += [names[k] for k in local_params] + [function_names[k] for k in local_functions] + [f'hpc{i}' for i in range(len(family))] + ['t']
         for j,expr in enumerate(m.alpha.values()):
             divisors = [p.base for p in sp.postorder_traversal(sp.sympify(expr)) if p.is_Pow and p.exp.is_negative and p.base.free_symbols & symbols]
             domain = '; '.join([f'have hd := hxdom'] + facts(m.src, '(x t)'))
@@ -300,7 +301,7 @@ def lean_genome(genome):
             records.append(dict(square=name, obligation=obligation, dynmorc='not_instantiated',
                                 reason='route contains an unsupported function', line_start=0, line_end=0))
             continue
-        start = next(j for j,o in enumerate(objects) if o is morphisms[left[0]].src)
+        start = next(j for j,o in enumerate(objects) if o is morphisms[(left or right)[0]].src)
         divisors = set()
         for path in (left, right):
             state = {sp.Symbol(k): sp.Symbol(k) for k in objects[start].state}
@@ -309,7 +310,7 @@ def lean_genome(genome):
                 state = {sp.Symbol(k): sp.sympify(v).subs(state, simultaneous=True) for k,v in morphisms[i].alpha.items()}
         scope = names | {k:f'(x {j})' for j,k in enumerate(objects[start].state)}
         state_symbols = set(map(sp.Symbol, objects[start].state))
-        on_domain = (obligation == 'naturality' and any(records[i]['class'] == 'nonlinear' for i in [left[0],right[-1]])) or any(v.free_symbols & state_symbols for v in divisors)
+        on_domain = (obligation == 'naturality' and any(records[i]['class'] == 'nonlinear' for i in left[:1]+right[-1:])) or any(v.free_symbols & state_symbols for v in divisors)
         hypotheses = (f' (hd : {call(f"obj{start}")}.dom x)' if on_domain else ''.join(f' (hn{i} : {_lean_term(v, scope, function_names)} ≠ 0)' for i,v in enumerate(sorted(divisors,key=str))))
         application = lambda path, label: fold(lambda x,i: f'{call(f"{label}{i}")} ({x})', path, 'x')
         members = lambda path, field: fold(lambda x,i: f'{call(f"m{i}")}.{field} ({x})', path, 'x')
@@ -335,7 +336,8 @@ def lean_genome(genome):
                      '  funext j', f'  fin_cases j <;> simp [{environments}] <;> ring', '']
         if record['dynmorc'].startswith('instantiated'):
             for suffix,path in [('left',left),('right',right)]:
-                term = fold(lambda a,i: f'{call(f"m{i}")}.comp ({a})', reversed(path[:-1]), call(f'm{path[-1]}'))
+                term = (fold(lambda a,i: f'{call(f"m{i}")}.comp ({a})', reversed(path[:-1]), call(f'm{path[-1]}'))
+                        if path else f'DynMorC.id {call(f"obj{start}")}')
                 text += [f'def {name}_{suffix}{declarations} := {term}', '']
             if on_domain:
                 text += [f'theorem {name}_morphism_on_domain{declarations} (x : Fin {len(objects[start].state)} → ℝ){hypotheses} :',
@@ -351,11 +353,20 @@ def lean_genome(genome):
                      '    funext j', f'    fin_cases j <;> simp [{environments}] <;> ring', '']
         record['line_end'] = len('\n'.join(text).splitlines())
         records.append(record)
-    # Readouts are functions of retained states, with no target vector field.
+    # Readouts retain state and prescribed input dependence, with no target vector field.
     # A map that scales by a parameter reaches a readout divided by it, e.g. arctan (d * r * d⁻¹); the cancellation needs d ≠ 0.
     readout_closer = 'first | (ring; done) | (left; ring; done) | (field_simp [' + ', '.join(f'ne_of_gt hpos{names[k]}' for k in positive) + '] <;> ring <;> simp)'
+    uses_inputs = any(
+        set(m.src.env) & set(re.findall(r"\b[A-Za-z_]\w*\b", str(expr)))
+        for m in genome.observables
+        for expr in [*m.alpha.values(), *(r['expression'] for r in m.dst.provenance.get('source_record', []))]
+    )
+
+    def input_binder(obj, symbol):
+        return f' ({symbol} : Fin {len(obj.env)} → ℝ)' if uses_inputs else ''
+
     for i, m in enumerate(genome.observables):
-        scope = names | {k: f'(x {j})' for j, k in enumerate(m.src.state)}
+        scope = names | {k: f'(x {j})' for j, k in enumerate(m.src.state)} | {k: f'(e {j})' for j, k in enumerate(m.src.env)}
         pending = {r['symbol']:r['expression'] for r in m.dst.provenance.get('source_record',[])}
         rendered = {}
         while pending:
@@ -364,7 +375,7 @@ def lean_genome(genome):
             for k in ready:
                 local = rendered | scope
                 rendered[k] = literal_term(pending.pop(k),local,dict.fromkeys(local,'Real'))
-        text += [f'def readout{i}{declarations} (x : Fin {len(m.src.state)} → ℝ) : Fin {len(m.alpha)} → ℝ :=',
+        text += [f'def readout{i}{declarations} (x : Fin {len(m.src.state)} → ℝ){input_binder(m.src,"e")} : Fin {len(m.alpha)} → ℝ :=',
                  '  '+vector([rendered[k] if k in rendered else _lean_term(v,scope,function_names) for k,v in m.alpha.items()]), '']
     for i, m in enumerate(genome.observables):
         end = next(j for j, o in enumerate(objects) if o is m.src)
@@ -372,26 +383,30 @@ def lean_genome(genome):
         if not all(records[j]['dynmorc'].startswith('instantiated') for j in range(end)):
             records.append(record | dict(readout='not_checked', line_end=record['line_start']))
             continue
-        mapped = {sp.Symbol(k): sp.Symbol(k) for k in objects[0].state}
+        mapped = {sp.Symbol(k): sp.Symbol(k) for k in objects[0].state | objects[0].env}
         for edge in morphisms[:end]:
-            mapped = {sp.Symbol(k): v.subs(mapped, simultaneous=True) for k, v in edge.alpha.items()}
-        scope = names | {k: f'(x {j})' for j, k in enumerate(objects[0].state)}
+            mapped = {sp.Symbol(k): v.subs(mapped, simultaneous=True) for k, v in (edge.alpha | edge.alpha_env).items()}
+        scope = names | {k: f'(x {j})' for j, k in enumerate(objects[0].state)} | {k: f'(e {j})' for j, k in enumerate(objects[0].env)}
         value = vector([_lean_term(v.subs(mapped, simultaneous=True), scope, function_names) for v in m.alpha.values()])
         path = fold(lambda x, j: f'{call(f"m{j}")}.alpha ({x})', range(end), 'x')
-        definitions = ', '.join([f'readout{i}'] + [v for j in range(end) for v in (f'm_alpha{j}', f'alpha{j}')])
-        text += [f'theorem readout{i}_composition{declarations} (x : Fin {len(objects[0].state)} → ℝ) :',
-                 f'    {call(f"readout{i}")} ({path}) = {value} := by',
+        environment = fold(lambda e, j: f'{call(f"m{j}")}.alpha_env ({e})', range(end), 'e')
+        env_argument = f' ({environment})' if uses_inputs else ''
+        definitions = ', '.join([f'readout{i}'] + [v for j in range(end) for v in (f'm_alpha{j}', f'alpha{j}', f'm_env{j}', f'env{j}')])
+        text += [f'theorem readout{i}_composition{declarations} (x : Fin {len(objects[0].state)} → ℝ){input_binder(objects[0],"e")} :',
+                 f'    {call(f"readout{i}")} ({path}){env_argument} = {value} := by',
                  f'  funext j; fin_cases j <;> simp [{definitions}] <;> {readout_closer}', '']
         for j, other in enumerate(genome.observables):
             common = sorted(m.alpha.keys() & other.alpha.keys())
             for e, edge in enumerate(morphisms):
                 if edge.src is not other.src or edge.dst is not m.src or not common:
                     continue
-                left = vector([f'{call(f"readout{j}")} x {list(other.alpha).index(k)}' for k in common])
-                right = vector([f'{call(f"readout{i}")} ({call(f"m{e}")}.alpha x) {list(m.alpha).index(k)}' for k in common])
-                text += [f'theorem readout{i}_map{e}_{j}{declarations} (x : Fin {len(edge.src.state)} → ℝ) :',
+                source_env = " u" if uses_inputs else ""
+                target_env = f' ({call(f"m{e}")}.alpha_env u)' if uses_inputs else ""
+                left = vector([f'{call(f"readout{j}")} x{source_env} {list(other.alpha).index(k)}' for k in common])
+                right = vector([f'{call(f"readout{i}")} ({call(f"m{e}")}.alpha x){target_env} {list(m.alpha).index(k)}' for k in common])
+                text += [f'theorem readout{i}_map{e}_{j}{declarations} (x : Fin {len(edge.src.state)} → ℝ){input_binder(edge.src,"u")} :',
                          f'    ({left} : Fin {len(common)} → ℝ) = {right} := by',
-                         f'  funext j; fin_cases j <;> simp [readout{i}, readout{j}, m_alpha{e}, alpha{e}] <;> {readout_closer}', '']
+                         f'  funext j; fin_cases j <;> simp [readout{i}, readout{j}, m_alpha{e}, alpha{e}, m_env{e}, env{e}] <;> {readout_closer}', '']
         records.append(record | dict(line_end=len('\n'.join(text).splitlines())))
     for i,m in enumerate(morphisms):
         if not m.dst.provenance.get('reduced'):

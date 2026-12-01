@@ -1,6 +1,7 @@
-"""Full PDF requests with saved calls for one composition study."""
+"""Derive and verify a composition from source PDFs, saving each model call."""
 
 from pathlib import Path
+from functools import lru_cache
 import hashlib
 import json
 import re
@@ -27,6 +28,33 @@ def digest(value):
     if isinstance(value, str):
         value = value.encode()
     return hashlib.sha256(value).hexdigest()
+
+
+@lru_cache(maxsize=256)
+def _map_function(assignments, inputs):
+    import sympy as sp
+    names = {k: sp.Symbol(k) for k in inputs}
+    return sp.lambdify(list(names.values()), [sp.sympify(v, locals=names) for _, v in assignments], 'numpy')
+
+
+def evaluate_path(candidate, parameters, inputs):
+    """Evaluate the stored static maps in their declared order."""
+    state = dict(inputs)
+    maps = {m['name']: m for m in candidate['maps']}
+    for name in candidate['path']:
+        point = parameters | state
+        assignments = maps[name]['assignments']
+        values = _map_function(tuple(assignments.items()), tuple(point))(*point.values())
+        state = {k: float(v) for k, v in zip(assignments, values)}
+    return state
+
+
+def evaluate_reference(reference, parameters, inputs):
+    """Evaluate the independently frozen terminal expressions."""
+    point = parameters | inputs
+    outputs = reference['outputs']
+    values = _map_function(tuple(outputs.items()), tuple(point))(*point.values())
+    return {k: float(v) for k, v in zip(outputs, values)}
 
 
 def case_path(pdf, goal, study, llm_model=MODEL, required_representation=None):
@@ -162,7 +190,7 @@ def ask(api, sources, stage, payload, instructions, out, llm_model=MODEL,
 
 
 def evidence_errors(reference, sources):
-    """Check quotation identity and declared links before asking for scientific judgment."""
+    """Check that quotations occur in the PDFs and referenced evidence identifiers exist."""
     errors = []
     evidence = reference['evidence']
     for key, row in evidence.items():
@@ -239,7 +267,7 @@ def align_reviewed_provenance(reference, audit, sources):
 
 
 def proof_diagnostic(receipt):
-    """Keep actionable compiler errors in prompts and the complete log in the receipt."""
+    """Include compiler errors in repair prompts and save the full compiler log."""
     output = receipt.get('stdout','')
     chunks = re.split(r'(?m)(?=^.*?\.lean:\d+:\d+: (?:error|warning):)',output)
     errors = [chunk[:3000] for chunk in chunks if ': error:' in chunk.split('\n',1)[0]]
@@ -249,7 +277,7 @@ def proof_diagnostic(receipt):
 
 def repair_proof_failure(api, candidate, reference, source, verification, folder, study,
                           llm_model=MODEL):
-    """Revise proofs until they pass or repeat a state."""
+    """Revise proofs until they compile or the same proof and errors recur."""
     from formalgen import prompts
 
     from formalgen.verification import repair_proof as repair
@@ -283,9 +311,9 @@ def repair_proof_failure(api, candidate, reference, source, verification, folder
 
 def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
         required_representation=None, saved_result=None):
-    """Compose one or several full PDFs and keep every attempt in the study folder."""
+    """Construct a composition from the source PDFs and save each proposal and review."""
     from formalgen import prompts
-    from formalgen.verification import SCHEMA, verify
+    from formalgen.verification import SCHEMA, verify, accepted as accept_mathematics
     study = Path(study)
     pdfs = [Path(pdf)] if isinstance(pdf, (str, Path)) else list(map(Path, pdf))
     case = case_path(pdfs, goal, study, llm_model=llm_model,
@@ -299,7 +327,7 @@ def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
                    ('candidate', 'reference', 'mathematical_reference', 'sources', 'audit')}
         prior = json.loads((origin/'verification.json').read_text()) if original.get('accepted') else {}
         if (original.get('accepted') and prior.get('schema') == SCHEMA
-                and prior.get('engine') == 'Lean 4 plus mathlib only'):
+                and prior.get('engine') == 'Lean 4 plus mathlib only' and prior.get('categorical')):
             result_records(original)
             records['verification'] = prior
         assert {p.resolve() for p in pdfs} == {Path(s['pdf_path']).resolve() for s in records['sources'].values()}, 'Saved composition uses different PDFs'
@@ -331,18 +359,8 @@ def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
     if saved and saved['accepted']:
         checked = json.loads((Path(saved['folder'])/'verification.json').read_text())
         if (checked.get('schema') == SCHEMA
-                and checked.get('engine') == 'Lean 4 plus mathlib only'):
+                and checked.get('engine') == 'Lean 4 plus mathlib only' and checked.get('categorical')):
             result_records(saved)
-            if not checked.get('categorical'):
-                folder = Path(saved['folder'])
-                records = {name: json.loads((folder/(name+'.json')).read_text()) for name in
-                           ('candidate','mathematical_reference','reference','sources')}
-                updated = verify(records['candidate'],records['mathematical_reference'],
-                    dict(sources=records['sources'],physical_reference=records['reference']),
-                    saved['representation'],folder/'proof_category',previous=checked)
-                assert updated['status'] == 'passed', updated['errors']
-                save(folder/'verification.json',updated)
-                render_result(saved)
             return saved
     def model(stage, data, prompt):
         save(case/'progress.json', dict(previous=previous, feedback=feedback))
@@ -511,6 +529,7 @@ def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
                     checked['status'] = 'failed'
                     checked['errors'] += [f'Missing physical relation coverage: {missing}', f'Physical diagram coverage: {diagram_errors}', f'Unknown evidence IDs: {missing_evidence}', f'Required gaps: {gaps}']
                 if checked['status'] == 'passed':
+                    accept_mathematics(checked, candidate, comparison, proof_source)
                     reviewed_hash = digest(reference)
                     audit = review(candidate)
                     accepted = audit_passed(audit, reference, reference_audit['representation'])
@@ -645,10 +664,12 @@ def native_diagram(record, sources, evidence):
     lift = dict(objects=objects, morphisms=maps, routes=routes, behavior=[], gaps=gaps,
                 assumptions=[dict(statement=a['statement'], source_span=span(a)) for a in record.get('assumptions', [])])
     genome, interpretation = interpret(lift)
+    for obj in genome.objects:
+        obj.provenance['parameter_conditions'] = record.get('parameter_conditions', [])
     interpretation['unresolved'] += unresolved + [g for g in gaps if g['kind'] in ('required_relation', 'unclassified')]
     interpretation['source_gaps'] = [g for g in gaps if g['kind'] != 'numerical_condition']
     interpretation['numerical_conditions'] = [g for g in gaps if g['kind'] == 'numerical_condition']
-    # The original scientific record retains provenance and names through the legacy adapter.
+    # The original scientific record keeps its provenance and names.
     interpretation['canonical_relations'] = sorted(declared)
     interpretation['required_relations'] = record.get('required', [])
     source = dict(paper_id='PDF evidence bundle', text=text, text_sha256=hashlib.sha256(text.encode()).hexdigest(),
@@ -657,7 +678,7 @@ def native_diagram(record, sources, evidence):
 
 
 def result_records(result):
-    """Read saved scientific records and validate accepted receipts."""
+    """Load the candidate and references, then check the saved verification result."""
     folder = Path(result['folder'])
     load = lambda name: json.loads((folder/(name+'.json')).read_text())
     candidate = load('candidate') if (folder/'candidate.json').exists() else None
@@ -667,27 +688,17 @@ def result_records(result):
     if result['accepted']:
         assert audit_passed(audit, reference, result['representation']), 'Source review did not accept these records'
         assert not evidence_errors(reference, load('sources')), 'Source evidence changed'
-    if result['accepted'] and verification.get('schema', '').startswith('formalgen.composition_verification.'):
+    if result['accepted']:
         from formalgen.verification import accepted
         assert audit['mathematical_reference_sha256'] == digest(load('mathematical_reference')), 'Mathematical reference changed after source review'
         assert audit['sources_sha256'] == digest(load('sources')), 'Sources changed after review'
         accepted(verification, candidate, load('mathematical_reference'),
                  dict(sources=load('sources'), physical_reference=reference))
-    elif result['accepted'] and result['representation'] == 'static_maps':
-        claim = dict(candidate=candidate, reference=load('mathematical_reference'),
-                     source=dict(sources=load('sources'), physical_reference=reference))
-        assert verification['claim_hash'] == digest(json.dumps(claim, sort_keys=True, default=str)), 'Static proof is bound to different records'
-        lean = verification['receipts']['lean']
-        assert lean['returncode'] == 0 and digest(Path(lean['file']).read_bytes()) == lean['source_sha256'], 'Lean receipt does not match its proof'
-        assert verification['status'] == 'passed' and all(r['status'] == 'passed' for r in verification['obligations']), 'Mathematical verification did not pass'
-        assert audit_passed(audit, reference, 'static_maps'), 'Source review did not accept these records'
-    elif result['accepted']:
-        raise ValueError('Replay this dynamic record through the current acceptance contract')
     return candidate, reference, audit, verification, bound
 
 
 def render_result(result):
-    """Render the saved candidate with its actual mathematical and source receipts."""
+    """Draw the saved candidate and include its proof and source-review results."""
     from formalgen import diagram
     folder = Path(result['folder'])
     candidate, reference, audit, verification, bound = result_records(result)

@@ -1,1 +1,1 @@
-"""Source-grounded composition of physical mechanisms and Lean verification."""
+"""Compose physical models from source papers and check their equations with Lean."""

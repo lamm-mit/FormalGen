@@ -1,4 +1,4 @@
-"""String diagrams of compositions and mutations, their equation sheets, and genome graphs for the gates.
+"""String diagrams of compositions and mutations, their equation sheets, and genome graphs.
 
 Static diagrams draw fields as wires and maps as boxes named by the quantity they compute.
 Disjoint input groups give stacked coordinate computations. Joint domain constraints remain
@@ -124,7 +124,7 @@ def to_dot(genome, view='categorical', log=None, verification=None, source_excer
     if len(common_params) < 4: common_params = {}
     stale = False
     if verification is not None:
-        from formalgen.gates import claim_snapshot
+        from formalgen.verification import claim_snapshot
         actual = hashlib.sha256(json.dumps(claim_snapshot(genome, {}, {})['genome'], sort_keys=True).encode()).hexdigest()
         stale = actual != verification.get('input_genome_hash')
     def proof_status(subject, kind=None):
@@ -161,7 +161,7 @@ def to_dot(genome, view='categorical', log=None, verification=None, source_excer
         caption += '\nSource fidelity  '+verification.get('source_fidelity', 'not_assessed').replace('_', ' ')
         caption += '\nConstructed chain composition  '+proof_status('component', 'composition').replace('_', ' ')
         if verification.get('domain_inference_changed_claim'):
-            caption += '\nProof uses inferred domain bounds recorded in its receipt'
+            caption += '\nProof uses the inferred domain bounds listed in the verification record'
         if source_excerpt:
             excerpt = source_excerpt[:600]+(' [excerpt truncated; complete source in evidence]' if len(source_excerpt)>600 else '')
             caption += '\n\n'+'\n'.join(line for part in excerpt.splitlines() for line in wrap(part, 115))
@@ -257,14 +257,14 @@ def to_dot(genome, view='categorical', log=None, verification=None, source_excer
             dot.append('empty [shape=box, label="No supported composition was constructed", color="#b54708"];')
     return '\n'.join(dot+['}'])
 def render(genome, path=None, view='categorical', log=None, verification=None, source_excerpt=None, unresolved=None):
-    """Write a PNG with scoped evidence, preserving the legacy rendering interface."""
+    """Render the diagram with Graphviz in the format selected by the output suffix."""
     format = Path(path).suffix[1:] if path else 'svg'
     content = subprocess.run(['dot', '-T'+format], input=to_dot(genome, view, log, verification, source_excerpt, unresolved).encode(), capture_output=True, check=True).stdout
     if path is None: return content.decode()
     Path(path).parent.mkdir(parents=True, exist_ok=True); Path(path).write_bytes(content)
     return Path(path)
 def to_html(genome, log=None):
-    """Keep SVG, equations, source evidence and gate evidence in one document."""
+    """Write an HTML view of the diagram, equations, source references, and check results."""
     data = to_json(genome); rows = []
     for b in data['boxes']:
         for state,unit in b['state'].items():
@@ -287,7 +287,7 @@ def pretty(unit):
 
 
 def static(candidate, reference, verification, audit, path, title=''):
-    """String diagram of a static composition with its numbered equation sheet and bound acceptance status."""
+    """Draw a static composition, number its equations, and show its verification status."""
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     from matplotlib.font_manager import FontProperties
     from matplotlib.patches import FancyBboxPatch
@@ -802,11 +802,12 @@ def symbol(field):
 
 
 def chain(row):
-    """Maps in composition order. Without a declared path, the chain between consecutive objects; other routes are proved equal."""
+    """Return the declared path or infer the chain through consecutive objects."""
     order = [o['name'] for o in row['objects']]
     lookup = {m['name']: m for m in row['maps']}
     return ([lookup[n] for n in row['path']] if 'path' in row else
-            [m for m in row['maps'] if order.index(m['dst']) == order.index(m['src']) + 1])
+            [m for m in row['maps'] if order.index(m['dst']) == order.index(m['src']) + 1]
+            or [m for m in row['maps'] if m['src'] == m['dst']])
 
 
 def circuit(row):
@@ -814,6 +815,22 @@ def circuit(row):
 
     Static objects carry fields and maps carry assignments; dynamic objects carry states and maps carry alpha.
     """
+    if row.get('representation') == 'history_relations':
+        ports = row['objects'][0]['ports']
+        latest = {p: 'in' for p in ports}
+        boxes, wires = {'in': dict(col=0)}, {}
+        for col, m in enumerate(row['maps'], 1):
+            node = str(col)
+            boxes[node] = dict(col=col, outs=set(m['passes'] + m['writes']))
+            for p in m['reads']:
+                wires.setdefault((latest[p], node), set()).add(p)
+            for p in m['passes'] + m['writes']:
+                latest[p] = node
+        boxes['out'] = dict(col=len(row['maps']) + 1)
+        for p in row['outputs']:
+            wires.setdefault((latest[p], 'out'), set()).add(p)
+        guards = {str(i) for i, m in enumerate(row['maps'], 1) if 'guard' in m['relation'].lower()}
+        return boxes, wires, guards, list(ports), list(row['outputs'])
     objects = {o['name']: o for o in row['objects']}
     fields = lambda o: o.get('fields') or o['state']
     rule = lambda m: m.get('assignments') or m['alpha']
@@ -827,7 +844,8 @@ def circuit(row):
             if expr.strip() == out and out in inputs:
                 continue
             g.add_node(('o', out))
-            names = {n: sp.Symbol(n) for n in inputs | {out}}
+            # Every name not called as a function is a field or parameter, even S or gamma.
+            names = {n: sp.Symbol(n) for n in re.findall(r'\b([A-Za-z_]\w*)\b(?!\s*\()', expr) + [out]}
             g.add_edges_from((('o', out), ('i', str(s))) for s in sp.sympify(expr, locals=names).free_symbols if str(s) in inputs)
         groups = sorted((c for c in nx.connected_components(g) if any(k == 'o' for k, _ in c)), key=lambda c: sorted(f for _, f in c))
         states = [c for c in groups if all(k == 'o' for k, _ in c)]
@@ -881,11 +899,11 @@ def layout(boxes, wires, gap):
     return y, route, span
 
 
-def wire(ax, a, b, color=kit.INK):
+def wire(ax, a, b, color=kit.INK, lw=.75):
     (x1, y1), (x2, y2) = a, b
     d = (x2 - x1)/2
     path = MPath([(x1, y1), (x1 + d, y1), (x2 - d, y2), (x2, y2)], [MPath.MOVETO] + [MPath.CURVE4]*3)
-    ax.add_patch(PathPatch(path, fc='none', ec=color, lw=.75, zorder=1))
+    ax.add_patch(PathPatch(path, fc='none', ec=color, lw=lw, zorder=1))
 
 
 def label(fields, keep=1):
@@ -893,7 +911,7 @@ def label(fields, keep=1):
     return ', '.join(symbol(f) for f in fields[:keep]) + (', …' if len(fields) > keep else '')
 
 
-def panel(ax, row, x0, y0, step=15, gap=6.5, w=9, h=4.4, new=(), moved=()):
+def panel(ax, row, x0, y0, step=15, gap=6.5, w=6.4, h=4.4, new=(), moved=()):
     """new holds the columns with a new morphism; moved holds the columns whose target object is new or changed."""
     boxes, wires, discards, sources, readout = circuit(row)
     y, route, span = layout(boxes, wires, gap)
@@ -930,8 +948,12 @@ def panel(ax, row, x0, y0, step=15, gap=6.5, w=9, h=4.4, new=(), moved=()):
         colour = tint(YELLOW, .35 + .65*(d['col'] - lo)/max(hi - lo, 1)) if d['col'] in new else green
         ax.add_patch(FancyBboxPatch((X(b) - w/2, y0 + y[b] - h/2), w, h, boxstyle='round,pad=0,rounding_size=.9',
                                     fc=colour, ec='none', zorder=3))
-        # Each box is named by the quantity it computes, so the wires need no labels.
-        kit.text(ax, X(b), y0 + y[b], label(d['outs']), 5.2, zorder=4)
+        # Morphism name in the box, object name on the wire it produces.
+        column = sorted((k for k in boxes if boxes[k]['col'] == d['col']), key=lambda k: y[k])
+        name = f"{d['col']}" if len(column) == 1 else f"{d['col']},{column.index(b) + 1}"
+        kit.text(ax, X(b), y0 + y[b], f'$\\alpha_{{{name}}}$', 6, zorder=4)
+        kit.text(ax, X(b) + w/2 + .4, y0 + y[b] - 1.2, symbol(min(d['outs'], key=lambda f: (len(f), f))), 4.4,
+                 ha='left', zorder=2)
     kit.text(ax, X('in') - 1.2, y0, label(sources, 2), 7, ha='right')
     kit.terminal(ax, X('out'), y0 + y['out'], r=1.3)
     disc = YELLOW if n in set(new) | set(moved) else tint(GREEN, .75)  # a mutated readout is yellow
@@ -940,7 +962,7 @@ def panel(ax, row, x0, y0, step=15, gap=6.5, w=9, h=4.4, new=(), moved=()):
 
 
 def legend(ax, y, mutation):
-    """One legend row under the diagrams, wrapped when it runs out of width."""
+    """Wrap the legend below the diagrams to fit the available width."""
     items = ([('box', (GREEN, .23, .75), 'Retained morphism'), ('box', (YELLOW, .35, 1), 'New morphism'),
               ('line', YELLOW, 'New or changed object')] if mutation else [('box', (GREEN, .23, .75), 'Morphism')])
     items += [('tensor', None, 'Parallel coordinate maps'), ('compose', None, r'Composition $\circ$'),
@@ -1002,7 +1024,7 @@ def figure(panels, path, mutation=False, status=None, commuting=False):
         kit.check(page, x, plan[0][4], 1.6, status)
         if commuting:
             kit.mark(page, x + 6, plan[0][4], 5)
-    fig.savefig(path, dpi=400, facecolor='white')
+    fig.savefig(path, dpi=400, facecolor='white', bbox_inches='tight', pad_inches=.08)
     plt.close(fig)
     return dict(panels=[dict(title=title, path=[m['name'] for m in chain(row)], new=sorted(new), moved=sorted(moved))
                         for title, _, row, (new, moved), _, _ in plan])
@@ -1019,8 +1041,286 @@ def changed(child, *parents):
             {c for c, m in enumerate(path, 1) if objects.get(m['dst']) != mine[m['dst']]})
 
 
+def map_graph(candidate, parents=(), provenance=None):
+    """Derive map dependencies and independent coordinate blocks from the recorded laws."""
+    from formalgen.composition import digest
+    lookup = {m['name']:m for m in candidate['maps']}
+    maps = [lookup[name] for name in candidate['path']] if candidate.get('path') else candidate['maps']
+    objects = {o['name']: o for o in candidate['objects']}
+    history = candidate.get('representation') == 'history_relations'
+    fields = lambda o: o.get('ports', o.get('fields', o.get('state', {})))
+    rules = lambda m: m.get('assignments', m.get('alpha', {}))
+    def signature(m):
+        if 'relation' in m:
+            return {k:m[k] for k in ('reads','writes','passes','relation')}
+        return {k:v for k,v in rules(m).items() if v.strip() != k}, m.get('alpha_env', {})
+    parent_laws = [[signature(m) for m in p['maps']] for p in parents]
+    if provenance is not None:
+        assert provenance['candidate_sha256'] == digest(candidate), 'Provenance belongs to another candidate'
+    latest = {f:'input' for f in fields(objects[maps[0]['src']])}
+    interfaces = {}
+    nodes = {'input':dict(col=0,outputs=list(latest))}
+    edges, records = {}, []
+    for col,m in enumerate(maps,1):
+        name, source = m['name'], objects[m['src']]
+        if history:
+            reads, writes = set(m['reads'] + m['passes']), set(m['writes'] + m['passes'])
+            params = sorted(set(re.findall(r'\b[A-Za-z_]\w*\b',m['relation'])) & candidate.get('params',{}).keys())
+            groups = [writes]
+        else:
+            latest = interfaces.setdefault(m['src'],{f:'input' for f in fields(source)})
+            assignments = rules(m)
+            writes = {f for f,e in assignments.items() if e.strip() != f or f not in latest}
+            # Keep explicit identity maps, including a final identity readout.
+            writes = writes or set(assignments)
+            names = set(re.findall(r'\b[A-Za-z_]\w*\b',' '.join(assignments[f] for f in writes)))
+            reads = names & latest.keys()
+            params = sorted((names & candidate.get('params',{}).keys()) - reads)
+            dependencies = {f:set(re.findall(r'\b[A-Za-z_]\w*\b',assignments[f])) & latest.keys() for f in writes}
+            connected = nx.Graph()
+            for f in sorted(writes):
+                connected.add_node(('output',f))
+                connected.add_edges_from((('output',f),('input',x)) for x in sorted(dependencies[f]))
+            groups = [{f for kind,f in group if kind=='output'} for group in nx.connected_components(connected)]
+            constants = [g for g in groups if not any(dependencies[f] for f in g)]
+            groups = [g for g in groups if g not in constants] + ([set().union(*constants)] if constants else [])
+            if all(assignments[f].strip()==f for f in assignments):
+                groups = [writes]
+        law = signature(m)
+        kind = ('unclassified' if not parents else 'retained' if law in parent_laws[0] else
+                'transferred' if any(law in p for p in parent_laws[1:]) else 'added')
+        if provenance is not None:
+            kind = provenance['roles'][name]
+        produced = {}
+        for k,outputs in enumerate(sorted(groups,key=lambda g:sorted(g))):
+            node = f'{col}.{k}'
+            required = reads if history else set().union(*(dependencies[f] for f in outputs))
+            fixed = params if history else sorted((set(re.findall(r'\b[A-Za-z_]\w*\b',' '.join(assignments[f] for f in outputs))) & candidate.get('params',{}).keys()) - required)
+            node_kind = kind
+            if parents and provenance is None and not history:
+                laws = {f:assignments[f] for f in outputs if assignments[f].strip()!=f}
+                matches = [any(all(rules(parent_map).get(f)==expr for f,expr in laws.items()) for parent_map in p['maps']) for p in parents]
+                node_kind = 'retained' if matches[0] else 'transferred' if any(matches[1:]) else 'added'
+            nodes[node] = dict(col=col,map=name,outputs=sorted(outputs),reads=sorted(required),parameters=fixed,kind=node_kind)
+            for field in sorted(required):
+                edges.setdefault((latest[field],node),set()).add(field)
+            produced.update({f:node for f in outputs})
+        if history:
+            latest.update(produced)
+        else:
+            latest = {f:produced[f] if f in produced else latest[f] for f in fields(objects[m['dst']])}
+            interfaces[m['dst']] = latest
+        records.append(dict(name=name,src=m['src'],dst=m['dst'],kind=kind,
+                            reads=sorted(reads),writes=sorted(writes),parameters=params,
+                            environment=m.get('alpha_env',{})))
+    declared = candidate.get('outputs')
+    outputs = list(declared) if declared and 'alpha' not in declared else list(latest)
+    for field in outputs:
+        edges.setdefault((latest[field],'output'),set()).add(field)
+    nodes['output'] = dict(col=len(maps)+1,outputs=outputs)
+    map_edges = {}
+    for (a,b),fs in edges.items():
+        pair = nodes[a].get('map',a),nodes[b].get('map',b)
+        map_edges.setdefault(pair,set()).update(fs)
+    return dict(candidate_sha256=digest(candidate),maps=records,
+                connections=[dict(source=a,target=b,fields=sorted(fs)) for (a,b),fs in sorted(map_edges.items())],
+                nodes=nodes,wires=[dict(source=a,target=b,fields=sorted(fs)) for (a,b),fs in sorted(edges.items())],
+                inputs=list(fields(objects[maps[0]['src']])),outputs=outputs,
+                objects=candidate['objects'],parameters=candidate.get('params',{}),
+                conditions=candidate.get('conditions',[]),
+                parent_sha256=[digest(p) for p in parents],
+                provenance=provenance,
+                scope='Assignment dependencies along the declared path, or maps in record order when no path is supplied. '
+                      'Each static map reads its source object; history relations use their declared ports. Identity carries retain their producer. '
+                      'Object domains and evolution laws remain in the record; no new factorization is asserted.')
+
+
+def field_labels(fields):
+    """Compress repeated suffixes and numeric indices without dropping fields."""
+    terms = [dict(label=f,fields=[f]) for f in sorted(fields)]
+    for pattern in (r'(.*_)([^_]+)()',r'([^0-9{]*)([0-9]+)(.*)'):
+        groups, unchanged = {}, []
+        for term in terms:
+            match = re.fullmatch(pattern,term['label'])
+            if match:
+                a,b,c = match.groups()
+                groups.setdefault((a,c),[]).append((b,term))
+            else:
+                unchanged.append(term)
+        terms = unchanged
+        for (a,c),group in groups.items():
+            if len(group) == 1:
+                terms.append(group[0][1])
+            else:
+                terms.append(dict(label=a+'{'+','.join(b for b,_ in group)+'}'+c,
+                                  fields=sorted(f for _,t in group for f in t['fields'])))
+    return sorted(terms,key=lambda t:t['fields'])
+
+
+def map_figure(candidate, path, *, parents=(), provenance=None):
+    """Draw model-derived coordinate blocks with the bundled wires of Figures 2c and 3a."""
+    from matplotlib.patches import Circle
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.mathtext import MathTextParser
+    import matplotlib.pyplot as plt
+    graph = map_graph(candidate,parents,provenance)
+    nodes, n = graph['nodes'], len(graph['maps'])
+    edges = {(e['source'],e['target']):e['fields'] for e in graph['wires']}
+    parser, font = MathTextParser('path'), FontProperties(size=8)
+
+    def text(fields):
+        terms = field_labels(fields)
+        labels = []
+        for term in terms:
+            head,*tail = term['label'].split('_')
+            match = re.fullmatch(r'([A-Za-z]+)(.*)',head)
+            if match:
+                base,index = match.groups()
+                base = GREEK.get(base, '\\'+base if base in ('Theta','Phi','Omega','Sigma','Gamma','Lambda','Xi','Pi','Psi') else base)
+                if index:
+                    tail.insert(0,index)
+                # The braces enumerate coordinates, while the outer subscript braces group TeX.
+                label = base + ('_{'+','.join(s.replace('{',r'\{').replace('}',r'\}') for s in tail)+'}' if tail else '')
+                term['math'] = '$'+label+'$'
+            else:
+                term['math'] = term['label']
+            labels.append(term['math'])
+        lines = ['']
+        for label in labels:
+            joined = ', '.join(filter(None,[lines[-1],label]))
+            if lines[-1] and parser.parse(joined,dpi=72,prop=font).width*kit.PT > 23:
+                lines.append(label)
+            else:
+                lines[-1] = joined
+        return '\n'.join(lines),terms
+
+    carried = {a:sorted({f for (source,target),fs in edges.items() if source==a for f in fs}) for a in nodes}
+    for a,d in nodes.items():
+        d['unused'] = sorted(set(d['outputs'])-set(carried[a])) if a!='output' else []
+    captions = {a:text(carried[a] or d['outputs'])[0] for a,d in nodes.items() if a!='output'}
+    measure = lambda s: max((parser.parse(line,dpi=72,prop=font).width*kit.PT for line in s.split('\n')),default=0)
+    label_heights = {a:3.5*len(captions.get(a,'').split('\n')) for a in nodes}
+    heights = {a:max(8,label_heights[a]+5) for a in nodes}
+    xs = {0:6.}
+    for col in range(n+1):
+        widest = max((measure(captions[a]) for a in captions if nodes[a]['col']==col),default=0)
+        xs[col+1] = xs[col] + max(24,widest+13)
+    routes, sizes = {}, {a:heights[a] for a in nodes}
+    for source in nodes:
+        targets = [b for a,b in edges if a==source]
+        if not targets:
+            continue
+        last = max(targets,key=lambda b:(nodes[b]['col'],b))
+        stops = [source]+[(source,last,c) for c in range(nodes[source]['col']+1,nodes[last]['col'])]+[last]
+        routes[source,last] = stops
+        sizes.update({slot:2.0 for slot in stops[1:-1]})
+    columns = {}
+    for a in sizes:
+        columns.setdefault(nodes[a]['col'] if a in nodes else a[2],[]).append(a)
+    links = [(a,b) for stops in routes.values() for a,b in zip(stops,stops[1:])]
+    ys = {a:0. for a in sizes}
+    for _ in range(6):
+        for col,members in sorted(columns.items()):
+            order = sorted(members,key=lambda a:(np.mean([ys[p] for p,q in links if q==a]+[ys[p] for p,q in edges if q==a] or [ys[a]]),str(a)))
+            at = -(sum(sizes[a] for a in order)+2*(len(order)-1))/2
+            for a in order:
+                ys[a] = at+sizes[a]/2
+                at += sizes[a]+2
+    for a in nodes:
+        if a!='output':
+            ys[a] += label_heights[a]/2
+    header = 12 + max(3.5*len(text(m['parameters'])[0].split('\n'))+3*len(wrap(m['name'].replace('_',' '),18)) for m in graph['maps'])
+    top = min(ys[a]-sizes[a]/2 for a in ys)
+    ys = {a:y-top+header+7 for a,y in ys.items()}
+    bottom = max(ys[a]+sizes[a]/2 for a in ys)
+    width = xs[n+1]+8
+    notes = ['Dots copy the labelled tuple. Destinations select the fields they read. Bars mark unused outputs.',
+             'Green retained or unclassified. Pale yellow transferred. Yellow added or changed. Parameters in green.']
+    notes = ['\n'.join(wrap(note,max(24,int((width-8)/1.5)))) for note in notes]
+    height = bottom+10+sum(4*len(note.split('\n'))+2 for note in notes)
+    fig, ax = kit.page(width,height)
+    x = lambda a: xs[nodes[a]['col'] if a in nodes else a[2]]
+    ports = {}
+    for target in nodes:
+        sources = sorted([a for a,b in edges if b==target],key=lambda a:(ys[a],a))
+        for i,source in enumerate(sources):
+            ports[source,target] = ys[target]+(0 if len(sources)==1 else (1.5 if target=='output' else 3.5)*(i/(len(sources)-1)-.5))
+    copies, trunks = [], []
+    for (source,last),stops in routes.items():
+        points = [(x(source)+(0 if source=='input' else 4),ys[source])]
+        for slot in stops[1:-1]:
+            points += [(x(slot)-4,ys[slot]),(x(slot)+4,ys[slot])]
+        points.append((x(last)-(0 if last=='output' else 4),ports[source,last]))
+        for i,(p,q) in enumerate(zip(points,points[1:])):
+            kit.line(ax,[p,q],lw=.55) if i%2 else wire(ax,p,q,lw=.55)
+        destinations = [b for a,b in edges if a==source]
+        for target in destinations:
+            if target==last:
+                continue
+            col = nodes[target]['col']
+            bx = (xs[col-1]+xs[col])/2
+            j = next(j for j,(p,q) in enumerate(zip(points,points[1:])) if p[0]<=bx<=q[0])
+            p,q = np.array(points[j]),np.array(points[j+1])
+            lo,hi = 0.,1.
+            for _ in range(30):
+                t = (lo+hi)/2
+                xx = p[0]+(q[0]-p[0])*(1.5*t-1.5*t*t+t**3)
+                if xx<bx:
+                    lo=t
+                else:
+                    hi=t
+            by = p[1] if j%2 else p[1]+(q[1]-p[1])*(3*t*t-2*t**3)
+            wire(ax,(bx,by),(x(target)-(0 if target=='output' else 4),ports[source,target]),lw=.55)
+            copies.append([float(bx),float(by)])
+        trunks.append(dict(source=source,fields=carried[source],discarded=nodes[source]['unused'],
+                           destinations=[dict(target=b,projection=edges[source,b]) for b in destinations]))
+    for node,d in nodes.items():
+        if node in ('input','output'):
+            continue
+        col = d['col']
+        colour = YELLOW if d['kind']=='added' else tint(YELLOW,.45) if d['kind']=='transferred' else tint(GREEN,.25+.5*(col-1)/max(n-1,1))
+        patch = FancyBboxPatch((x(node)-4,ys[node]-2.5),8,5,boxstyle='round,pad=0,rounding_size=.7',fc=colour,ec='none',zorder=4)
+        patch.set_gid('node_'+node)
+        ax.add_patch(patch)
+        siblings = [a for a,v in nodes.items() if v['col']==col]
+        sub = str(col) if len(siblings)==1 else f'{col},{int(node.split(".")[1])+1}'
+        kit.text(ax,x(node),ys[node],r'$f_{'+sub+'}$',7.5,zorder=5)
+        if d['unused']:
+            yy = ys[node]+(1.5 if carried[node] else 0)
+            kit.line(ax,[(x(node)+4,yy),(x(node)+7,yy)],lw=.55)
+            kit.line(ax,[(x(node)+7,yy-.7),(x(node)+7,yy+.7)],lw=.55)
+    for bx,by in copies:
+        ax.add_patch(Circle((bx,by),.35,fc=kit.INK,ec='none',zorder=6))
+    ax.add_patch(Circle((x('input'),ys['input']),.5,fc='white',ec=GREEN,lw=.6,zorder=6))
+    ax.add_patch(Circle((x('output'),ys['output']),.9,fc=GREEN,ec='none',zorder=6,gid='output_marker'))
+    kit.text(ax,x('output')+3,ys['output'],'$O$',9,ha='left')
+    for node,caption in captions.items():
+        kit.text(ax,x(node)+(2 if node=='input' else 5),ys[node]-2,caption,8,ha='left',va='bottom',zorder=7,
+                 bbox=dict(fc='white',ec='none',pad=.2),linespacing=1.05)
+    for col,m in enumerate(graph['maps'],1):
+        name='\n'.join(wrap(m['name'].replace('_',' '),18))
+        kit.text(ax,xs[col],5,r'$f_{'+str(col)+'}$',8,weight='bold')
+        kit.text(ax,xs[col],9,name,7,va='top')
+        kit.text(ax,xs[col],header,text(m['parameters'])[0],7,color=GREEN,va='bottom')
+    yy = bottom+5
+    for note in notes:
+        kit.text(ax,4,yy,note,8,ha='left',va='top')
+        yy += 4*len(note.split('\n'))+2
+    for edge in graph['connections']+graph['wires']:
+        edge['label'],edge['symbols'] = text(edge['fields'])
+    graph.update(trunks=trunks,copy_junctions=copies,
+                 layout=dict(width_mm=width,height_mm=height,output_markers=1,
+                             positions={a:[float(x(a)),float(ys[a])] for a in nodes}))
+    path = Path(path)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    fig.savefig(path,dpi=250,facecolor='white',bbox_inches='tight',pad_inches=.04)
+    plt.close(fig)
+    path.with_suffix('.json').write_text(json.dumps(graph,indent=2,ensure_ascii=False)+'\n')
+    return graph
+
+
 def dynamic(candidate, verification, path, title='Dynamic composition across scales'):
-    """String diagram of a finite ODE chain, its numbered evolution laws and its bound acceptance status."""
+    """Draw an ODE chain with numbered rate laws and its verification status."""
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.mathtext import MathTextParser

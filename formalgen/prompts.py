@@ -1,4 +1,4 @@
-"""Scientific instructions shared by the notebook and recorded composition runs."""
+"""Instructions for source review, model composition, and Lean proof repair."""
 
 EXPERT = '''You are a material physicist and applied category theorist reconstructing a complete
 mechanism across scales from PDFs. The user gives a broad scientific goal. Read the full relevant

@@ -1,4 +1,4 @@
-"""Recognize diagram edits without assigning behavior."""
+"""Identify the operation and port connections in a diagram edit."""
 import sympy as sp
 
 

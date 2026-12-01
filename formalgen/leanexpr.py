@@ -40,8 +40,9 @@ def tan_derivative(h, u):
             f"rw [← Real.inv_one_add_tan_sq (Real.cos_pos_of_mem_Ioo {h}).ne', one_div, inv_inv]))")
 
 
-def lean_theorems(morphism, nonzero=()):
+def lean_theorems(morphism, nonzero=(), parameter_conditions=()):
     """Preserve actual trajectory equations and division hypotheses."""
+    from formalgen.lean_static import _condition
     m = morphism
     states, env = list(m.src.state), list(m.src.env)
     params = sorted(set(m.src.params) | set(m.dst.params))
@@ -79,6 +80,7 @@ def lean_theorems(morphism, nonzero=()):
         constants = ' '.join(names[k] for k in params)
         declarations = ''.join(f' ({function_names[k]} : ' + ' → '.join(['ℝ']*(len(f['args'])+1)) + ')'
                                for k, f in functions.items())
+        declarations += ''.join(f' (hpc{j} : {_condition(c, names, dict.fromkeys(names, "Real"))})' for j,c in enumerate(parameter_conditions))
         lines += [f'theorem sim_{i} ({args} : ℝ → ℝ)' + (f' ({constants} : ℝ)' if constants else '') + declarations + ' (t : ℝ)']
         lines += [f'    (h{names[k]} : HasDerivAt {names[k]} {term(m.src.f[k])} t)' for k in states if sp.Symbol(k) in sp.sympify(expr).free_symbols]
         lines += ['    ' + d for d in domains]
@@ -97,7 +99,7 @@ def lean_theorems(morphism, nonzero=()):
                     f"← sub_eq_add_neg] at *; field_simp [{nonzero_facts}] <;> ring; done)")
         close = f'exact {certificate}' if str(expr) in states and rate_term == term(m.src.f[str(expr)]) else (
             f"convert {certificate} using 1 <;> first | (ring; done) | {rational} | (ring_nf; simp only [Real.cos_sq'] <;> ring <;> done)")
-        # field_simp can leave sums of inverse products; this normalization closed them in an independent assembly run.
+        # field_simp can leave sums of inverse products; this normalization closes them.
         lines += [f'    : HasDerivAt (fun r => {term(expr, "r")}) {rate_term} t := by'] + branch + [f'  {close}',
                   '  all_goals try (simp only [← add_mul, mul_inv_rev]; ring)', '']
     return '\n'.join(lines + ['end Generated', ''])

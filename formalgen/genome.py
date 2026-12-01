@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field, replace
-from functools import reduce as fold
 from pathlib import Path
 import json
 import numpy as np
@@ -82,48 +81,6 @@ class DynMorphism:
         field = (self.jacobian * sp.Matrix(list(self.src.f.values()))).subs(substitution, simultaneous=True)
         nonlinear = any(v.free_symbols & set(map(sp.Symbol,self.src.state)) for v in self.jacobian)
         return dict(zip(self.dst.state, map(sp.factor, field) if nonlinear else field))
-
-
-def recombine(*objects):
-    descriptors = {k: v for o in objects for k, v in o.provenance.get('descriptors', {}).items()}
-    return DynObject('T', 'stack', *[fold(lambda a, b: a | b, (getattr(o, k) for o in objects))
-                                    for k in ('state', 'env', 'f', 'params')],
-                     functions=list({f['name']: f for o in objects for f in o.functions}.values()),
-                     provenance=dict(operation='recombine', parents=[o.provenance for o in objects],
-                                     factors={k:v for o in objects for k,v in o.provenance.get('factors',{o.name:list(o.state)}).items()}) |
-                     (dict(augmented=list(descriptors), descriptors=descriptors) if descriptors else {}),
-                     bounds={k:v for o in objects for k,v in o.bounds.items()},
-                     quantities={k:v for o in objects for k,v in o.quantities.items()})
-
-
-def insert(T, alpha: dict, readout: dict):
-    """Maps carry (expression, unit); readouts also carry a parameter dictionary."""
-    S = DynObject('S', 'derived', {k: v[1] for k, v in alpha.items()}, T.env.copy(), {}, T.params.copy(),
-                  T.functions.copy(), T.provenance.copy())
-    for key in ('family', 'template', 'per_member', 'section'): S.provenance.pop(key, None)
-    if 'descriptors' in S.provenance:
-        descriptors = {k: v for k, v in T.provenance['descriptors'].items() if k in alpha and alpha[k][0] == sp.Symbol(k)}
-        S.provenance |= dict(augmented=list(descriptors), descriptors=descriptors)
-    morphism = DynMorphism(T, S, {k: v[0] for k, v in alpha.items()}, {k: sp.Symbol(k) for k in T.env})
-    if all(k in alpha and alpha[k][0] == sp.Symbol(k) for k in T.state):
-        inverse = {sp.Symbol(k): sp.Symbol(k) for k in T.state}
-    elif not any(v.free_symbols & set(map(sp.Symbol,T.state)) for v in morphism.alpha.values()):
-        inverse = {}
-    else:
-        targets = {k: sp.Dummy(k) for k in alpha}
-        inverse = sp.solve([targets[k] - v for k, v in morphism.alpha.items()], sp.symbols(list(T.state)), dict=True)[0]
-        inverse = {k: v.xreplace({d: sp.Symbol(n) for n, d in targets.items()}) for k, v in inverse.items()}
-    field = (morphism.jacobian * sp.Matrix(list(T.f.values()))).subs(inverse, simultaneous=True)
-    S.f = dict(zip(S.state, field))
-    S.bounds = {k:v for k,v in T.bounds.items() if k not in T.state}
-    S.quantities = T.quantities.copy()
-    S.provenance.pop('image_bounds', None)
-    morphism.provenance = dict(target='derived', derived_from=morphism.signature())
-    from formalgen.domains import target_boxes
-    target_boxes(Genome([T, S], [morphism], []))
-    K = DynObject('K', 'observable', {k: v[1] for k, v in readout.items()}, {}, {},
-                  {k: v for entry in readout.values() for k, v in entry[2].items()}, T.functions.copy())
-    return S, morphism, DynMorphism(S, K, {k: v[0] for k, v in readout.items()}, {})
 
 
 def declared_target(T, S, alpha):
@@ -278,7 +235,6 @@ def __getattr__(name):
     from importlib import import_module
     modules = {
         'fields': ('FieldObject', 'discretize', 'moment', 'reduce'),
-        'families': ('family', 'section', 'sections', '_aggregate', 'average', 'stack', 'sum_weighted'),
         'leanexpr': ('_lean_term', 'lean_theorems'),
         'leangen': ('lean_genome',),
     }

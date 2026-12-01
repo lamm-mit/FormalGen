@@ -1,7 +1,8 @@
-"""One acceptance boundary for static maps and finite dynamical systems."""
+"""Generate Lean obligations and check proofs for static maps and finite ODE systems."""
 
 from copy import deepcopy
 import ast
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -13,11 +14,44 @@ from formalgen.composition import ROOT, digest, save
 SCHEMA = 'formalgen.composition_verification.v2'
 
 
+def categorical_contract(contract, representation):
+    """Derive the required categorical declaration names from the candidate model."""
+    names = [prefix+f'O{i+1}' for i in range(len(contract['objects']))
+             for prefix in ('identity_', 'family_')]
+    names += [prefix+str(i) for i in range(len(contract['maps']))
+              for prefix in ('admissible_map_', 'left_identity_map_', 'right_identity_map_', 'family_map_')]
+    names += [f'family_map_{i}_value' for i in range(len(contract['maps']))]
+    names += ['composition_associative', 'candidate_equals_reference',
+              'candidate_family', 'candidate_family_value', 'reference_family', 'family_commutes']
+    declarations = ['LeanStaticComposition.'+name for name in names]
+    declarations += ['FormalGen.StaticFamily.'+name for name in
+                     ('ofMap_id', 'ofMap_comp', 'ofMap_eq', 'product_fiber', 'copy', 'discard', 'monoidal', 'symmetric')]
+    result = dict(objects=[o['name'] for o in contract['objects']],
+                  morphisms=[m['name'] for m in contract['maps']],
+                  laws=['object_identity', 'left_identity', 'right_identity', 'associativity'],
+                  family_category='Discrete Parameters ⥤ Type', declarations=declarations)
+    if representation == 'continuous_chain':
+        result['dynamic_category'] = 'FormalGen.dynamicCategory'
+        declarations += ['FormalGen.'+name for name in
+                         ('dynamicCategory', 'dynamic_identity', 'dynamic_associative',
+                          'DynMorC.sim', 'DynMorC.tensor_id', 'DynMorC.interchange')]
+    return result
+
+
+def frozen_objects(candidate, reference):
+    objects = {o['name']: o for o in candidate['objects']}
+    assert len(objects) == len(candidate['objects']), 'Duplicate object names'
+    assert all(objects.get(o['name']) == o for o in reference['objects']), 'Frozen interfaces or evolution laws changed'
+    frozen_names = [o['name'] for o in reference['objects']]
+    assert [o['name'] for o in candidate['objects'] if o['name'] in frozen_names] == frozen_names, 'Frozen object order changed'
+
+
 def dynamic_record(candidate, reference):
     """Attach the independently derived endpoint map to the proposed chain."""
-    assert candidate['objects'] == reference['objects'], 'Frozen evolution laws changed'
+    frozen_objects(candidate, reference)
     assert candidate['objects'][0]['name'] == reference['src']
     assert candidate['objects'][-1]['name'] == reference['dst']
+    assert candidate.get('parameter_conditions', []) == reference.get('parameter_conditions', []), 'Frozen parameter conditions changed'
     record = deepcopy(candidate)
     assert all(m['name'] != 'frozen_endpoint' for m in record['maps'])
     record['maps'].append(dict(name='frozen_endpoint', src=reference['src'],
@@ -26,6 +60,28 @@ def dynamic_record(candidate, reference):
     record.setdefault('routes', []).append(dict(name='frozen_endpoint',
         start=reference['src'], end=reference['dst'], path=['frozen_endpoint'], evidence=[]))
     return record
+
+
+def claim_snapshot(genome, interpretation, source_record):
+    """Hash the equations, source evidence, and domains used to identify a model."""
+    def obj(o):
+        return dict(name=o.name, scale=o.scale, state=list(o.state.items()), env=list(o.env.items()),
+                    field=list(o.f.items()), params=list(o.params.items()), functions=o.functions,
+                    bounds=o.bounds, quantities=o.quantities, provenance=o.provenance)
+    def arrow(m):
+        return dict(src=m.src.name, dst=m.dst.name, alpha=list(m.alpha.items()),
+                    alpha_env=list(m.alpha_env.items()), provenance=m.provenance, name=m.name)
+    source = source_record.get('source', source_record)
+    snapshot = dict(source={k: source[k] for k in ('paper_id', 'text_sha256', 'paper_hashes', 'spans') if k in source},
+                    lift=source_record.get('lift'),
+                    interpretation={k: interpretation.get(k) for k in
+                                    ('scope', 'assumptions', 'denominator_conditions', 'unresolved', 'quantities', 'source_gaps', 'numerical_conditions')},
+                    genome=None if genome is None else dict(objects=[obj(o) for o in genome.objects],
+                        morphisms=[arrow(m) for m in genome.morphisms], routes=genome.routes,
+                        observables=[dict(map=arrow(m), target=obj(m.dst)) for m in genome.observables]))
+    if 'text' in source:
+        snapshot['source']['observed_text_sha256'] = hashlib.sha256(source['text'].encode()).hexdigest()
+    return json.loads(json.dumps(snapshot, default=str))
 
 
 def audit_certificate(path, output):
@@ -41,7 +97,7 @@ def audit_certificate(path, output):
         elif line.startswith('end ') and namespaces and line.split()[1] == namespaces[-1]:
             namespaces.pop()
         else:
-            declaration = re.match(r'^(?:theorem|lemma|def|abbrev) (\w+)', line)
+            declaration = re.match(r"^(?:theorem|lemma|def|abbrev) ([\w'.]+)", line)
             if declaration:
                 exports.append('.'.join(namespaces + [declaration[1]]))
                 current = exports[-1] if line.startswith(('theorem ','lemma ')) else None
@@ -92,7 +148,7 @@ def dynamic_contract(record, reference):
             assert k not in params or params[k] == entry, 'Conflicting shared parameter domains'
             params[k] = entry
         fields = {k:v['unit'] for k,v in (o['state'] | o['inputs']).items()}
-        objects.append(dict(name=o['name'],fields=fields,conditions=conditions(dict(bounds=o.get('domains',{})),strict=True)))
+        objects.append(dict(name=o['name'],fields=fields,conditions=conditions(dict(bounds=o.get('domains',{})),strict=True) + o.get('conditions',[])))
         checks.append(dict(object=o['name'],expressions={k:v['rate'] for k,v in o['state'].items()},
                            units={k:'('+v['unit']+')/s' for k,v in o['state'].items()}))
         pending = {k:v['expression'] for k,v in o['outputs'].items()}; readouts = {}
@@ -109,14 +165,16 @@ def dynamic_contract(record, reference):
     path = []
     for a,b in zip(objects,objects[1:]):
         path.append(next(m['name'] for m in maps if m['src']==a['name'] and m['dst']==b['name'] and m['name']!='frozen_endpoint'))
-    candidate = dict(objects=objects,params=params,conditions=[],maps=maps,path=path,routes=[],expression_checks=checks)
+    if reference['src'] == reference['dst']:
+        path = ['frozen_endpoint']
+    candidate = dict(objects=objects,params=params,conditions=record.get('parameter_conditions',[]),maps=maps,path=path,routes=[],expression_checks=checks)
     endpoint = reference['endpoint']['alpha'] | reference['endpoint']['alpha_env']
-    return candidate, dict(objects=objects,params=params,conditions=[],src=reference['src'],dst=reference['dst'],path=path,outputs=endpoint)
+    return candidate, dict(objects=objects,params=params,conditions=reference.get('parameter_conditions',[]),src=reference['src'],dst=reference['dst'],path=path,outputs=endpoint)
 
 
-def check(candidate, reference, source, representation, output, previous=None):
-    """Generate the frozen contract and require one complete Lean certificate."""
-    from formalgen.lean_static import emit_lean
+def check(candidate, reference, source, representation, output, previous=None, proofs=None):
+    """Generate definitions and theorem statements, then compile their proofs with Lean."""
+    from formalgen.lean_static import emit_lean, UnitSyntax, LEAN_MAX_HEARTBEATS
     files = [*sorted((ROOT/'formalgen').glob('*.py')), *sorted((ROOT/'lean').glob('*.lean')),
              ROOT/'formalgen/units.json', ROOT/'pyproject.toml', ROOT/'lean/lean-toolchain',
              ROOT/'lean/lake-manifest.json', ROOT/'lean/.lake/build/lib/Prelude.olean',
@@ -127,12 +185,20 @@ def check(candidate, reference, source, representation, output, previous=None):
         assert digest(record['excerpt']) == record['text_sha256'], 'Source text hash changed'
         pdf = Path(record.get('pdf_path',''))
         if pdf.is_file(): assert digest(pdf.read_bytes()) == record['pdf_sha256'], 'Source PDF hash changed'
-    assert candidate['objects'] == reference['objects'], 'Frozen interfaces or evolution laws changed'
     diagram_claims, genome_hash = {}, None
     if representation == 'static_maps':
+        assert candidate['objects'] == reference['objects'], 'Frozen interfaces or evolution laws changed'
         assert all(set(o.get('types',{}).values()) <= {'Real'} for o in candidate['objects']), 'Static certificate requires explicit real expressions'
         contract = candidate
-        code = emit_lean(candidate,reference)
+        try:
+            code = emit_lean(candidate,reference)
+        except UnitSyntax as error:  # a model-written unit returns to the model as a failed contract check
+            result = dict(representation=representation, status='failed', errors=[str(error)],
+                obligations=[dict(kind='frozen_contract', subject='units', status='failed', detail=str(error))],
+                receipts={}, implementation=implementation,
+                candidate_sha256=digest(candidate), reference_sha256=digest(reference))
+            save(output/'verification.json', result)
+            return result
     elif representation == 'continuous_chain':
         from formalgen.composition import native_diagram
         from formalgen.leangen import lean_genome
@@ -143,7 +209,6 @@ def check(candidate, reference, source, representation, output, previous=None):
         sources = {k:dict(paper_id=v['paper_id'],text=v['excerpt']) for k,v in source['sources'].items()}
         genome,interpretation,_,_ = native_diagram(record,sources,evidence)
         assert not interpretation['unresolved'], interpretation['unresolved']
-        from formalgen.gates import claim_snapshot
         genome_hash = digest(claim_snapshot(genome,{}, {})['genome'])
         diagram_claims = {f'map_{i}':f'Generated.m{i}' for i in range(len(genome.morphisms))}
         diagram_claims.update({m.name:f'Generated.readout{i}' for i,m in enumerate(genome.observables)})
@@ -159,9 +224,9 @@ def check(candidate, reference, source, representation, output, previous=None):
     code = code.replace('import Mathlib', 'import Mathlib\nimport Static', 1)
     # The common parameter subtype fixes the base of the family category.
     objects = {o['name']: f'O{i+1}' for i,o in enumerate(contract['objects'])}
-    categorical = dict(objects=list(objects), morphisms=[m['name'] for m in contract['maps']],
-                       laws=['object_identity', 'left_identity', 'right_identity', 'associativity'])
+    categorical = categorical_contract(contract, representation)
     extra = ['namespace LeanStaticComposition', 'open CategoryTheory',
+             f'set_option maxHeartbeats {LEAN_MAX_HEARTBEATS}',
              'abbrev Parameters := {p : O0 // ValidParameters p}']
     for obj in objects.values():
         extra.append(f'theorem identity_{obj} (p : O0) (x : {obj}) (hx : Valid{obj} p x) : Valid{obj} p (id x) := hx')
@@ -171,37 +236,30 @@ def check(candidate, reference, source, representation, output, previous=None):
         extra += [f'def admissible_map_{i} (p : O0) (hp : ValidParameters p) : {{x : {a} // Valid{a} p x}} → {{y : {b} // Valid{b} p y}} := fun x => ⟨map_{i} p x.val, preserves_map_{i} p x.val hp x.property⟩',
                   f'theorem left_identity_map_{i} (p : O0) (hp : ValidParameters p) : (admissible_map_{i} p hp) ∘ id = admissible_map_{i} p hp := rfl',
                   f'theorem right_identity_map_{i} (p : O0) (hp : ValidParameters p) : id ∘ (admissible_map_{i} p hp) = admissible_map_{i} p hp := rfl',
-                  f'def family_map_{i} : family_{a} ⟶ family_{b} := FormalGen.StaticFamily.ofMap (fun p => admissible_map_{i} p.val p.property)']
-    categorical['declarations'] = ['LeanStaticComposition.identity_'+obj for obj in objects.values()]
-    categorical['declarations'] += ['LeanStaticComposition.'+name+str(i)
-        for i in range(len(contract['maps'])) for name in ('admissible_map_','left_identity_map_','right_identity_map_')]
-    categorical['declarations'].append('LeanStaticComposition.composition_associative')
-    categorical['declarations'] += ['LeanStaticComposition.family_'+obj for obj in objects.values()]
-    categorical['declarations'] += ['LeanStaticComposition.family_map_'+str(i) for i in range(len(contract['maps']))]
+                  f'def family_map_{i} : family_{a} ⟶ family_{b} := FormalGen.StaticFamily.ofMap (fun p => admissible_map_{i} p.val p.property)',
+                  f'theorem family_map_{i}_value (p : Parameters) (x : {{x : {a} // Valid{a} p.val x}}) : (family_map_{i}.app ⟨p⟩ x).val = map_{i} p.val x.val := rfl']
     path = contract['path']
     maps = {m['name']: i for i,m in enumerate(contract['maps'])}
     first, last = contract['maps'][maps[path[0]]]['src'], contract['maps'][maps[path[-1]]]['dst']
     a, b = objects[first], objects[last]
     composite = ' ≫ '.join('family_map_'+str(maps[name]) for name in path)
+    values = ', '.join(f'family_map_{i}_value' for i in range(len(contract['maps'])))
     extra += [f'def candidate_family : family_{a} ⟶ family_{b} := {composite}',
-              f'def reference_family : family_{a} ⟶ family_{b} := FormalGen.StaticFamily.ofMap (fun p x => ⟨FrozenReference p.val x.val, by\n  rw [← candidate_equals_reference p.val x.val p.property x.property]\n  exact (candidate_family.app ⟨p⟩ x).property⟩)',
-              'theorem family_commutes : candidate_family = reference_family := by\n  apply NatTrans.ext\n  funext p x\n  apply Subtype.ext\n  exact candidate_equals_reference p.as.val x.val p.as.property x.property']
-    categorical['family_category'] = 'Discrete Parameters ⥤ Type'
-    categorical['declarations'] += ['LeanStaticComposition.'+name for name in
-                                    ('candidate_family', 'reference_family', 'family_commutes')]
+              f'theorem candidate_family_value (p : Parameters) (x : {{x : {a} // Valid{a} p.val x}}) : (candidate_family.app ⟨p⟩ x).val = Candidate p.val x.val := by\n  simp only [candidate_family, NatTrans.comp_app, types_comp_apply, {values}, Candidate]',
+              f'def reference_family : family_{a} ⟶ family_{b} := FormalGen.StaticFamily.ofMap (fun p x => ⟨FrozenReference p.val x.val, by\n  rw [← candidate_equals_reference p.val x.val p.property x.property]\n  rw [← candidate_family_value p x]\n  exact (candidate_family.app ⟨p⟩ x).property⟩)',
+              'theorem family_commutes : candidate_family = reference_family := by\n  apply NatTrans.ext\n  funext p x\n  apply Subtype.ext\n  change (candidate_family.app ⟨p.as⟩ x).val = FrozenReference p.as.val x.val\n  rw [candidate_family_value]\n  exact candidate_equals_reference p.as.val x.val p.as.property x.property']
     extra += ['theorem composition_associative {A B C D : Type} (f : A → B) (g : B → C) (h : C → D) : (h ∘ g) ∘ f = h ∘ (g ∘ f) := rfl',
               'end LeanStaticComposition']
-    if representation == 'continuous_chain':
-        categorical['dynamic_category'] = 'FormalGen.dynamicCategory'
-        categorical['declarations'] += ['FormalGen.'+name for name in ('dynamicCategory','dynamic_identity','dynamic_associative')]
     if previous is not None:
         accepted(previous,candidate,reference,source)
         code = Path(previous['certificate']['file']).read_text()
         save(output/'verification.original.json',previous)
-    if previous is None or not previous.get('categorical'):
-        if not re.search(r'^import Static$', code, re.M):
-            code = code.replace('import Mathlib', 'import Mathlib\nimport Static', 1)
+    if previous is None:
         code += '\n' + '\n'.join(extra) + '\n'
+    preservation = None
+    if proofs is not None:
+        from formalgen.lean_static import _repair_source
+        code, _, preservation = _repair_source(code, proofs, list(proofs['proofs']))
     path = output/'generated.lean'; path.write_text(code)
     certificate = audit_certificate(path,output)
     passed = certificate['passed']
@@ -220,6 +278,8 @@ def check(candidate, reference, source, representation, output, previous=None):
             ('; finite ODE derivatives, pointwise vector-field compatibility and trajectory preservation' if representation=='continuous_chain' else ''))
     if previous is not None:
         result['reused_certificate_sha256'] = previous['certificate']['source_sha256']
+    if proofs is not None:
+        result['supplied_proofs'] = dict(sha256=digest(proofs), **preservation)
     result['obligations'].append(dict(kind='source_identity',subject='input bundle',status='passed',method='SHA256'))
     assert implementation == {str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in files}, 'Implementation changed during verification'
     save(output/'verification.json',result)
@@ -257,12 +317,12 @@ def repair_proof(candidate, reference, source, verification, response, output):
     return result
 
 
-def verify(candidate, reference, source, representation, output, previous=None):
+def verify(candidate, reference, source, representation, output, previous=None, proofs=None):
     """Run generation, kernel compilation and the axiom audit without a time cutoff."""
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     inputs = dict(candidate=candidate, reference=reference, source=source,
-                  representation=representation, output=str(output), previous=previous)
+                  representation=representation, output=str(output), previous=previous, proofs=proofs)
     save(output/'inputs.json', inputs)
     command = ('import json,sys; from formalgen.verification import check; '
                'check(**json.load(open(sys.argv[1])))')
@@ -278,16 +338,24 @@ def verify(candidate, reference, source, representation, output, previous=None):
 
 
 def accepted(result, candidate, reference, source):
-    """A successful process must cover the same inputs and every obligation."""
+    """Check that the saved proof result covers these inputs and all required declarations."""
     assert result['schema'] == SCHEMA, 'Historical certificate needs verification under the current contract'
-    assert result['engine'] == 'Lean 4 plus mathlib only', 'Historical hybrid receipt needs Lean-only revalidation'
+    assert result['engine'] == 'Lean 4 plus mathlib only', 'Reverify this historical result with the current Lean verifier'
     assert result['status'] == 'passed' and result['obligations']
     assert all(row['status'] == 'passed' for row in result['obligations'])
+    assert {'Lean', 'source_identity'} <= {row['kind'] for row in result['obligations']}, 'Incomplete proof obligations'
     for name, value in [('candidate', candidate), ('reference', reference), ('source', source)]:
         assert result[name + '_sha256'] == digest(value), name + ' changed after verification'
     certificate = result['certificate']
     assert certificate['passed'] and certificate['returncode'] == 0
-    if result.get('categorical'):
-        assert set(result['categorical']['declarations']) <= certificate['axioms'].keys(), 'Categorical proof coverage is incomplete'
+    representation = result['representation']
+    assert representation in ('static_maps', 'continuous_chain')
+    contract = candidate if representation == 'static_maps' else dynamic_contract(dynamic_record(candidate, reference), reference)[0]
+    categorical = categorical_contract(contract, representation)
+    assert result.get('categorical') == categorical, 'Categorical contract is missing or incomplete'
+    assert set(categorical['declarations']) <= certificate['axioms'].keys(), 'Categorical proof coverage is incomplete'
+    from formalgen.lean_static import ALLOWED_AXIOMS
+    assert all(set(values) <= ALLOWED_AXIOMS for values in certificate['axioms'].values()), 'Unproved or additional axioms'
+    assert result['receipts']['lean'] == certificate, 'Saved Lean result differs from the certificate record'
     assert digest(Path(certificate['file']).read_bytes()) == certificate['source_sha256']
     return True

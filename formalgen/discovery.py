@@ -1,5 +1,12 @@
-"""Typed edits preserve frozen laws and expose every changed object."""
+"""Edit a mechanism diagram and check which parent maps and domains changed."""
 from copy import deepcopy
+
+
+def compare_outputs(values, pairs):
+    """Compare the declared endpoints of one accepted design at fixed inputs."""
+    return {name: dict(before=values[a], after=values[b],
+                       difference=values[b]-values[a], ratio=values[b]/values[a])
+            for name, (a, b) in pairs.items()}
 
 
 def apply_edit(parent, edit, replacement, objects, params, conditions):
@@ -16,7 +23,7 @@ def apply_edit(parent, edit, replacement, objects, params, conditions):
                 params=deepcopy(original['params']) | deepcopy(params), conditions=conditions, routes=[])
 
 def edit_boundaries(parent, edit):
-    """Locate a replacement or a terminal attachment in the frozen parent."""
+    """Locate the parent map to replace or the terminal object to extend."""
     original = parent['records']['candidate']
     assert parent['manifest']['representation'] == 'static_maps', 'This edit requires a static parent'
     old = {m['name']: m for m in original['maps']}
@@ -34,7 +41,7 @@ def edit_boundaries(parent, edit):
     return path[:at], path[at+1:], old[replaced]['src'], old[replaced]['dst']
 
 def edit_parents(edit):
-    """Bind the recipient and any donor to the hypothesis."""
+    """Return the recipient and donor identifiers named by the edit."""
     names = [edit['parent']]
     if 'donor' in edit:
         assert set(edit['donor']) in ({'parent', 'maps'}, {'parent', 'maps', 'context'}) and edit['donor']['maps']
@@ -45,7 +52,7 @@ def edit_parents(edit):
     return names
 
 def check_diagram_edit(parent, candidate, edit, donor=None):
-    """Check the typed route while preserving the declared frozen parent records."""
+    """Check map connections and compare retained equations and domains with the parents."""
     from formalgen import composition as c
     edit_parents(edit)
     original = parent['records']['candidate']

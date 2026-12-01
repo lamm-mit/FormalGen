@@ -1,19 +1,30 @@
-Discovery applies genetic operators to categorical diagrams of physical mechanisms. The inherited representation consists of objects, morphisms, parameters and assumptions. Objects carry admissible physical quantities and, for dynamical models, vector fields. Morphisms preserve the specified structure between objects.
+<img alt="New and transferred maps join two compositions into a mutation, and Lean accepts it" width="80%" src="../figures/mutation.gif">
 
-| Genetic operation | Diagram edit | Required check |
+A mutation edits the maps or the connections of an accepted composition. Green maps are kept from a parent, gold maps are new, and pale yellow maps come from a donor. The three operators are those of Fig. 3a of the paper.
+
+| Operator | Diagram | Change |
 |---|---|---|
-| Insertion or deletion | Add an object or component; splice a composite | Compatible boundaries and a valid resulting composite |
-| Substitution | Replace a morphism or component and propagate dependent domains | Explicit changes to objects, parameters and assumptions |
-| Coupling | Connect an observable to an input or add interaction terms to vector fields | Quantity, unit, domain and dynamical compatibility |
-| Crossover | Transfer a donor subcomposition to a recipient | Compatible entry and exit morphisms with declared context |
-| Parameter mutation | Change a value within its declared interval | Admissible parameter regime |
+| Addition | <img alt="Addition" width="220" src="../figures/addition.png"> | A new branch runs beside a kept map, and an assembly map joins their outputs |
+| Substitution | <img alt="Substitution" width="220" src="../figures/substitution.png"> | A map is replaced at fixed domain and codomain |
+| Crossover | <img alt="Crossover" width="220" src="../figures/crossover.png"> | A connected part of a donor composition moves into the recipient through entry and exit maps |
 
-The procedure is to choose accepted parents, enumerate admissible edit sites, apply an operator, reject incompatible interfaces and deduplicate identical encodings. Each candidate then requires composition verification and a behavior claim under a fixed comparison regime. Source interpretation and corpus comparison remain separate checks. Accepted records retain their parents, edit, assumptions and proof artifacts. Verification certifies each offspring under its assumptions; no theorem guarantees that every operator application succeeds.
+A mutation request goes through the same loop as a composition, with the accepted parents attached to the goal. Source review and Lean decide whether the candidate is accepted.
 
-[Static edit reconstruction](../formalgen/discovery.py) checks retained recipient records and donor inheritance. The crossover carries recipient context through the donor composite with identity assignments. [Dynamical operators](../formalgen/edits.py) edit objects, vector fields and morphisms, enumerate a finite neighborhood and provide a ranking function. Ranking orders recorded behavior class, corpus-hit status, control axes and donor richness. These modules do not implement a complete population selection loop across generations.
+```python
+import json
+from pathlib import Path
+from formalgen.supervisor import supervise
 
-The notebooks replay accepted edits. The featured crossover imports three donor morphisms, adds four objects and changes seven retained object domains. Its behavior theorem establishes opposite bending directions at 40 °C under explicit assumptions. This is a concrete example of an edit changing the physical response while preserving a checkable compositional structure.
+goal = request + "\nAccepted parent compositions\n" + json.dumps(parents)
+result = supervise(client, papers, goal, Path("results/mutation"))
+```
 
-The proposed methodological contribution is the combination of genetic operators on categorical diagrams of physical mechanisms, explicit propagation of interface changes and separate Lean certificates for composition and behavior. Establishing novelty requires comparison with typed genetic programming, graph-rewriting mutation and proof-search methods. Demonstrating a search advantage requires matched baselines, acceptance rates and discovery yield under equal computational budgets.
+`request` states the change and the response that it should establish. `parents` are records of the [registry](../examples/registry.json). `papers` are the PDFs of the parents and of any added law.
 
-A new corpus discovery requires a completed comparison establishing absence from the declared corpus. The five research mutations currently retain unresolved exact-assembly equivalence. Mathematical acceptance and genetic ancestry alone do not establish corpus novelty or experimental validity.
+| Call | Use |
+|---|---|
+| `discovery.check_diagram_edit(parent, candidate, edit, donor)` | Check the map connections, and compare the retained equations and domains with the parents |
+| `discovery.apply_edit(parent, edit, replacement, objects, params, conditions)` | Replace a path segment of a parent with new maps |
+| `discovery.compare_outputs(values, pairs)` | Differences and ratios between selected outputs at fixed inputs |
+
+The [Discovery notebook](../Discovery.ipynb) holds the request cell and compares the two fiber states of the worked example.
