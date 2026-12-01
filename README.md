@@ -79,7 +79,7 @@ The paper used Python 3.11, Lean 4.12.0 with mathlib, `gpt-6-astra`, CalculiX 2.
 | Verify | [verification.py](formalgen/verification.py), [lean/](lean) | [Composition](Composition.ipynb) | [verification](docs/verification.md) |
 | Discover | [discovery.py](formalgen/discovery.py) | [Discovery](Discovery.ipynb) | [discovery](docs/discovery.md) |
 | Test | [simulation.py](formalgen/simulation.py), [testing.py](formalgen/testing.py) | [Test](Test.ipynb) | [testing](docs/testing.md) |
-| Supervise | [supervisor.py](formalgen/supervisor.py), [supervisor.md](supervisor.md) | | [workflow](docs/workflow.md) |
+| Supervise | [supervisor.py](formalgen/supervisor.py), [supervisor.md](formalgen/supervisor.md) | | [workflow](docs/workflow.md) |
 | Draw | [diagram.py](formalgen/diagram.py), [draw_diagram.py](scripts/draw_diagram.py) | | [diagrams](docs/diagrams.md) |
 | Registry | [library.py](formalgen/library.py), [registry.json](examples/registry.json) | | |
 | Examples | [examples/](examples) | All three | [sunflower and bamboo](examples/sunflower_bamboo/README.md) |

@@ -124,7 +124,7 @@ def start_test(output):
 
 def advise(api, sources, state, study, actions, allowed, llm_model, max_actions, case=None):
     """Ask the supervisory agent until it restarts the run or stops it. Return the stop reason, or None for a restart."""
-    instructions, files = (ROOT/'supervisor.md').read_text(), {}
+    instructions, files = (ROOT/'formalgen/supervisor.md').read_text(), {}
     while True:
         if len(actions) >= max_actions:
             return f'Stopped after {max_actions} supervisor actions.'

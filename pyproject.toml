@@ -26,4 +26,4 @@ benchmark = ["z3-solver==5.1.0.0"]
 packages = ["formalgen"]
 
 [tool.setuptools.package-data]
-formalgen = ["units.json", "scales.json"]
+formalgen = ["units.json", "scales.json", "supervisor.md"]
