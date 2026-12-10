@@ -16,8 +16,10 @@ git rm --cached -r .
 git reset --hard
 ```
 
-`.gitattributes` marks the archived `.json` and `.dat` files as `-text`, so a
-fresh checkout keeps their bytes even if the global setting is on.
+`.gitattributes` marks the archived JSON, solver (`.dat`), Lean certificate and
+SVG files as `-text`, so a fresh checkout keeps their bytes even if the global
+setting is on. The Lean certificates matter too: a CRLF rewrite changes the
+bytes recorded for `certificate.lean` in `manifest.json`.
 
 ## UTF-8
 

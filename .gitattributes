@@ -1,7 +1,7 @@
 # Retain the byte identity of archived Lean certificates.
-examples/**/*.lean -whitespace
+examples/**/*.lean -whitespace -text
 # Generated SVG paths retain whitespace and provenance hashes.
-examples/**/*.svg -whitespace
+examples/**/*.svg -whitespace -text
 # Archived case files are pinned by SHA-256; keep their bytes on checkout.
 examples/**/*.json -text
 examples/**/*.dat -text
