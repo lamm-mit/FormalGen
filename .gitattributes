@@ -2,3 +2,6 @@
 examples/**/*.lean -whitespace
 # Generated SVG paths retain whitespace and provenance hashes.
 examples/**/*.svg -whitespace
+# Archived case files are pinned by SHA-256; keep their bytes on checkout.
+examples/**/*.json -text
+examples/**/*.dat -text

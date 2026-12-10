@@ -6,6 +6,7 @@ FormalGen is a Python toolkit that turns the physical mechanisms in papers into 
 
 * **Paper** <https://arxiv.org/abs/2611.41809>
 * **Documentation** [workflow](docs/workflow.md), [verification](docs/verification.md), [discovery](docs/discovery.md), [testing](docs/testing.md), [diagrams](docs/diagrams.md)
+* **Backends and platforms** [DeepSeek adapter](docs/deepseek.md), [Windows notes](docs/windows.md)
 * **Worked example** [sunflower and bamboo](examples/sunflower_bamboo/README.md)
 
 ## Features
@@ -31,6 +32,8 @@ lake build
 cd ..
 python -m jupyter lab Composition.ipynb
 ```
+
+On Windows, set `PYTHONUTF8=1` and keep `core.autocrlf=false` in the checkout; the [Windows notes](docs/windows.md) cover npm, `pdftotext` and Graphviz.
 
 The three notebooks take one saved case through the cycle. Run them in order. They need no API key.
 
