@@ -70,10 +70,12 @@ def case_path(pdf, goal, study, llm_model=MODEL, required_representation=None):
 def pdf_text(pdf):
     """Extract layout-preserving text and label every physical PDF page."""
     raw = subprocess.run(
-        ["pdftotext", "-layout", str(Path(pdf).resolve()), "-"],
+        ["pdftotext", "-enc", "UTF-8", "-layout", str(Path(pdf).resolve()), "-"],
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     ).stdout
     pages = raw.rstrip("\f").split("\f")
     return "\n\n".join(f"PDF PAGE {i}\n{page}" for i, page in enumerate(pages, 1))
