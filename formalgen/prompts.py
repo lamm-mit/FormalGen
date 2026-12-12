@@ -344,8 +344,8 @@ and nonzero facts from the existing hypotheses. Do not assume the desired equali
 the physical domain. Lean uses the installed Mathlib. There is no wall-clock cutoff. Keep proofs small enough for the
 finite heartbeat limit recorded in the certificate. Domain witnesses, dimensions, definedness,
 derivatives, domain preservation and composition equality are all kernel-checked obligations.
-Use div_lt_iff with the positive-denominator hypothesis. Do not use div_lt_iff₀ or other
-version-specific suffixed names.
+Use div_lt_iff₀ with the positive-denominator hypothesis. Do not use div_lt_iff or other
+unsuffixed names: mathlib moved those to the `₀` variants in Lean 4.36.
 Use terms and tactics only. Do not include declarations, definitions, namespace or notation
 changes, commands, comments, strings, metaprogram execution, sorry, admit or axioms in snippets.
 The utility creates helper theorem declarations and preserves the generated scientific statements.

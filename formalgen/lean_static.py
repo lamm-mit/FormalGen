@@ -395,7 +395,7 @@ def emit_lean(candidate, reference):
             "(norm_num at *; done)", "(ring; done)", "(field_simp; ring; done)",
             "linarith", "nlinarith",
             "(simp only [sub_pos, Real.exp_lt_exp, neg_lt_neg_iff]; linarith)",
-            "(simp only [gt_iff_lt, ge_iff_le, div_mul_eq_mul_div]; first | (apply (lt_div_iff (by positivity)).2; nlinarith) | (apply (div_lt_iff (by positivity)).2; nlinarith) | (cancel_denoms; nlinarith))",
+            "(simp only [gt_iff_lt, ge_iff_le, div_mul_eq_mul_div]; first | (apply (lt_div_iff₀ (by positivity)).2; nlinarith) | (apply (div_lt_iff₀ (by positivity)).2; nlinarith) | (cancel_denoms; nlinarith))",
             "aesop (rule_sets := [Bound, -default]) (config := { enableSimp := false, maxRuleHeartbeats := 10000 })",
         ]
         lines += ['  | '+tactic for tactic in tactics]

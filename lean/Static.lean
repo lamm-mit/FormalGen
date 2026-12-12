@@ -1,6 +1,6 @@
-import Mathlib.CategoryTheory.DiscreteCategory
+import Mathlib.CategoryTheory.Discrete.Basic
 import Mathlib.CategoryTheory.Monoidal.FunctorCategory
-import Mathlib.CategoryTheory.Monoidal.Types.Symmetric
+import Mathlib.CategoryTheory.Monoidal.Types.Basic
 
 namespace FormalGen
 
@@ -13,8 +13,9 @@ namespace StaticFamily
 
 def ofFamily {P : Type} (A : P → Type) : StaticFamily P := Discrete.functor A
 
+/-- Morphisms of `Type` are wrapped functions, so each component is wrapped explicitly. -/
 def ofMap {P : Type} {A B : P → Type} (f : ∀ p, A p → B p) :
-    ofFamily A ⟶ ofFamily B := Discrete.natTrans fun p => f p.as
+    ofFamily A ⟶ ofFamily B := Discrete.natTrans fun p => TypeCat.ofHom (f p.as)
 
 theorem ofMap_id {P : Type} (A : P → Type) :
     ofMap (fun p => id (α := A p)) = 𝟙 (ofFamily A) := rfl
@@ -26,7 +27,10 @@ theorem ofMap_comp {P : Type} {A B C : P → Type}
 theorem ofMap_eq {P : Type} {A B : P → Type} {f g : ∀ p, A p → B p}
     (h : ∀ p x, f p x = g p x) : ofMap f = ofMap g := by
   apply NatTrans.ext
-  funext p x
+  funext p
+  apply TypeCat.Hom.ext
+  apply TypeCat.Fun.ext
+  funext x
   exact h p.as x
 
 /-- Ambient products retain one common parameter value. -/
@@ -37,7 +41,7 @@ theorem product_fiber {P : Type} (A B : P → Type) (p : P) :
 
 def copy {P : Type} (A : P → Type) :
     ofFamily A ⟶ product (ofFamily A) (ofFamily A) :=
-  Discrete.natTrans fun _ x => (x, x)
+  Discrete.natTrans fun _ => TypeCat.ofHom (fun x => (x, x))
 
 def discard {P : Type} (A : P → Type) : ofFamily A ⟶ ofFamily (fun _ => PUnit) :=
   ofMap fun _ _ => PUnit.unit
