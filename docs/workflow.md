@@ -35,3 +35,22 @@ In the notebooks, `OUTPUT` selects where results are written. The [case descript
 `python scripts/run_example.py` runs the same example without opening notebooks. For new CalculiX runs, set the Test notebook's `client` and `ccx` variables, or pass `api` and `ccx` to `scripts.run_example.run`. With no client, Test recomputes the archived comparisons and reports `awaiting_client`.
 
 Read `feedback.json` for discrepancies and the recommended next action. A changed model or reference must pass verification again before testing. Additional numerical trials of the same verified model can start from Test.
+
+## Other providers through OpenRouter
+
+The agents call the OpenAI Responses API with uploaded files and background requests. To run them through
+[OpenRouter](https://openrouter.ai) instead, pass `formalgen.openrouter.OpenRouterClient` as the client. It
+translates those calls into OpenRouter chat completions, sends each PDF inline, records the cost of every call
+in a ledger, and refuses a call that could pass the budget you set.
+
+```python
+from pathlib import Path
+from formalgen import composition
+from formalgen.openrouter import OpenRouterClient
+
+api = OpenRouterClient(store=Path("results/openrouter"), budget=150.0)   # reads OPENROUTER_API_KEY
+result = composition.run(api, papers, goal, Path("results/study"), llm_model="openai/gpt-6-astra")
+```
+
+Model names take OpenRouter's form (`openai/gpt-6-astra`, the paper's model). A rerun resumes from the saved
+calls as it does with the OpenAI client.
