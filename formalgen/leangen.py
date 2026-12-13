@@ -148,7 +148,7 @@ def lean_genome(genome):
                                 certificate = sp.Add(floor,*[sp.Mul(value-floor,*[sp.Mul(v-box[v][0] if point[a]==box[v][1] else box[v][1]-v,1/(box[v][1]-box[v][0]),evaluate=False) for a,v in enumerate(variables)],evaluate=False) for point,value in zip(corners,values) if value!=floor],evaluate=False)
                                 margin_proof = (f'simp only [{equalities}]; ' if equalities else '') + f'convert (show (0 : ℝ) < {_lean_term(certificate,scope,function_names)} from by positivity) using 1 <;> ring'
                     text += [f'    have hm : 0 < {_lean_term(margin, scope, function_names)} := by {margin_proof}',
-                             '    apply (' + ('lt_div_iff' if sign==1 else 'div_lt_iff') + ' hD).2', '    nlinarith only [hm]', '']
+                             '    apply (' + ('lt_div_iff₀' if sign==1 else 'div_lt_iff₀') + ' hD).2', '    nlinarith only [hm]', '']
             else:
                 used = set(map(str, m.alpha[k].free_symbols))
                 premises = ', '.join([f'h{side}{a}' for a,s in enumerate(m.src.state) if s in used and s in m.src.bounds for side in ['l','u']] + [f'hp{names[p]}{side}' for p in intervals if p in used and p not in m.src.state for side in ['l','u']] + [f'hpos{names[p]}' for p in positive if p in used] + trig_names)
