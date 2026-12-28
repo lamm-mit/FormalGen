@@ -6,8 +6,6 @@ import hashlib
 import json
 import re
 import subprocess
-import time
-from uuid import uuid4
 
 from formalgen.prompts import EXPERT
 
@@ -79,12 +77,13 @@ def pdf_text(pdf):
     return "\n\n".join(f"PDF PAGE {i}\n{page}" for i, page in enumerate(pages, 1))
 
 
-def read_pdf(api, path, paper_id):
+def read_pdf(api, path, paper_id, llm_model=None):
     """Upload a complete PDF and retain hashes of the file and extracted text."""
     path = Path(path).resolve()
     text = pdf_text(path)
-    with path.open("rb") as stream:
-        file_id = api.files.create(file=stream, purpose="user_data").id
+    from formalgen.llm import as_client
+
+    file_id = as_client(api).register_pdf(path, llm_model)
     return {
         "paper_id": paper_id,
         "pdf_path": str(path),
@@ -95,98 +94,14 @@ def read_pdf(api, path, paper_id):
     }
 
 
-def ask(api, sources, stage, payload, instructions, out, llm_model=MODEL,
+def ask(api, sources, stage, payload, instructions, out, llm_model=None,
         allow_empty_sources=False):
-    """Run one full-PDF request, or reuse the saved answer to the same request."""
-    from openai import APIConnectionError
+    """Call a DSPy LM without changing the scientific prompt or workflow."""
+    from formalgen.llm import as_client
 
-    out = Path(out)
-    receipts = {
-        path: json.loads(path.read_text()) for path in sorted((out / "calls").glob("*.json"))
-    }
-    documents = []
-    for paper_id, source in sources.items():
-        documents.extend(
-            [
-                {"type": "input_text", "text": "PDF source_id " + paper_id},
-                {"type": "input_file", "file_id": source["file_id"], "detail": "high"},
-                {"type": "input_text", "text": "Exact quotation index for " + paper_id + "\n" + source["excerpt"]},
-            ]
-        )
-    if documents:
-        documents[-1]["prompt_cache_breakpoint"] = {"mode": "explicit"}
-    elif not allow_empty_sources:
-        raise ValueError("At least one PDF source is required for a composition request")
-    call = dict(
-        model=llm_model,
-        instructions=EXPERT,
-        service_tier='default',
-        max_output_tokens=128000,
-        text={'format': {'type': 'json_object'}},
-        reasoning={"effort": "max"},
-        background=True,
-        store=True,
-        prompt_cache_options={"mode": "explicit", "ttl": "30m"},
-    )
-    request = {
-        "role": "user",
-        "content": [
-            {"type": "input_text", "text": instructions + "\nReturn a JSON object.\n\n" + json.dumps(payload, ensure_ascii=False, default=str)}
-        ],
-    }
-    call["input"] = ([{"role": "user", "content": documents}] if documents else []) + [request]
-    matches = [path for path, row in receipts.items() if row.get('request') == call]
-    retryable = lambda row: (row.get("response", {}).get("status") == "failed"
-        and (row["response"].get("error") or {}).get("code") in
-        {"unknown", "server_error", "internal_server_error", "service_unavailable", "server_is_overloaded"})
-    path = matches[-1] if matches else None
-    if path is not None and retryable(receipts[path]) and len(matches) < 3:
-        # Each failed call stays on disk and the same request is submitted again.
-        time.sleep(10 * 2 ** (len(matches) - 1))
-        path = None
-    if path is not None:
-        receipt = receipts[path]
-        if "response" not in receipt:
-            raise RuntimeError(f"Submission outcome unknown. Reconcile {path} before resubmitting.")
-    else:
-        unresolved = [
-            path
-            for path, row in receipts.items()
-            if row.get("response", {}).get("status") in ("queued", "in_progress")
-            or "response" not in row
-        ]
-        if unresolved:
-            raise RuntimeError(f"Reconcile unresolved submissions before a new request. See {unresolved}")
-        path = out / "calls" / f"{len(receipts) + 1:03d}_{stage}.json"
-        receipt = receipts[path] = {"request": call, "client_request_id": str(uuid4())}
-        save(path, receipt)
-        receipt["response"] = api.with_options(max_retries=0).responses.create(
-            **call, extra_headers={"X-Client-Request-Id": receipt["client_request_id"]}).model_dump(mode="json")
-        save(path, receipt)
-    print(stage, "|", receipt["response"]["status"], flush=True)
-    while receipt["response"]["status"] in ("queued", "in_progress"):
-        time.sleep(10)
-        try:
-            receipt["response"] = api.with_options(max_retries=2).responses.retrieve(receipt["response"]["id"]).model_dump(mode="json")
-        except APIConnectionError:
-            # The background request survives a failed status read.
-            print(stage, "| polling connection lost; retrying the saved response", flush=True)
-            time.sleep(30)
-            continue
-        save(path, receipt)
-    raw = receipt["response"]
-    if retryable(receipt) and sum(row.get('request') == call for row in receipts.values()) < 3:
-        return ask(api, sources, stage, payload, instructions, out, llm_model, allow_empty_sources)
-    if raw["status"] != "completed":
-        raise RuntimeError(f"Incomplete {stage} response ({raw['status']}). See {path}")
-    body = "".join(
-        content["text"]
-        for item in raw["output"]
-        if item["type"] == "message"
-        for content in item["content"]
-        if content["type"] == "output_text"
-    )
-    return json.loads(body)
+    return as_client(api).ask(sources, stage, payload, instructions, out, llm_model,
+                              EXPERT, allow_empty_sources)
+
 
 
 def evidence_errors(reference, sources):
@@ -276,7 +191,7 @@ def proof_diagnostic(receipt):
 
 
 def repair_proof_failure(api, candidate, reference, source, verification, folder, study,
-                          llm_model=MODEL):
+                          llm_model=None):
     """Revise proofs until they compile or the same proof and errors recur."""
     from formalgen import prompts
 
@@ -309,14 +224,19 @@ def repair_proof_failure(api, candidate, reference, source, verification, folder
 
 
 
-def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
+def run(api, pdf, goal, study, max_attempts=None, llm_model=None,
         required_representation=None, saved_result=None):
     """Construct a composition from the source PDFs and save each proposal and review."""
     from formalgen import prompts
     from formalgen.verification import SCHEMA, verify, accepted as accept_mathematics
+    from formalgen.llm import as_client
+    api = as_client(api)
     study = Path(study)
+    configuration = api.bind_output(study, llm_model)
+    config_metadata = {"llm_config_sha256": configuration["sha256"]} if configuration else {}
+    model_label = api.run_label(llm_model)
     pdfs = [Path(pdf)] if isinstance(pdf, (str, Path)) else list(map(Path, pdf))
-    case = case_path(pdfs, goal, study, llm_model=llm_model,
+    case = case_path(pdfs, goal, study, llm_model=model_label,
                      required_representation=required_representation)
     case.mkdir(parents=True, exist_ok=True)
     load = lambda name: json.loads((case/(name+'.json')).read_text()) if (case/(name+'.json')).exists() else None
@@ -339,11 +259,11 @@ def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
         save(case/'seed.json', dict(origin=str(Path(saved_result).resolve()), **records))
     seed = load('seed')
     inputs = [dict(pdf=str(path.resolve()), pdf_sha256=digest(path.read_bytes())) for path in pdfs]
-    save(case/'input.json', dict(goal=goal, llm_model=llm_model,
+    save(case/'input.json', dict(goal=goal, llm_model=model_label, **config_metadata,
          required_representation=required_representation,
          **(inputs[0] if len(inputs) == 1 else dict(pdfs=inputs))))
     sources = load('sources') or {
-        ('primary' if i == 0 else f'source_{i+1}'): read_pdf(api, path, path.stem)
+        ('primary' if i == 0 else f'source_{i+1}'): read_pdf(api, path, path.stem, llm_model)
         for i, path in enumerate(pdfs)}
     save(case/'sources.json', sources)
     reference, reference_audit, mathematical = load('reference'), load('reference_audit'), load('mathematical_reference')
@@ -547,10 +467,10 @@ def run(api, pdf, goal, study, max_attempts=None, llm_model=MODEL,
         save(folder/'audit.json', audit)
         save(folder/'verification.json', checked)
         result = dict(accepted=accepted, goal=goal, representation=reference_audit.get('representation') if reference_audit else None,
-                      required_representation=required_representation, llm_model=llm_model,
-                      mathematics=checked['status'], source_review=audit.get('stage') == 'composition' and accepted, folder=str(folder.resolve()),
+                      required_representation=required_representation, llm_model=model_label,
+                      **config_metadata, mathematics=checked['status'], source_review=audit.get('stage') == 'composition' and accepted, folder=str(folder.resolve()),
                       study=str(study.resolve()), attempt=attempt, mechanism=reference['mechanism'],
-                      construction=f'Shared {llm_model} PDF composition and repair workflow', execution_mode='shared_pipeline')
+                      construction=f'Shared {model_label} PDF composition and repair workflow', execution_mode='shared_pipeline')
         save(case/'result.json', result); save(study/'result.json', result)
         print('Attempt', attempt, '| mathematics', checked['status'], '| full acceptance', accepted, flush=True)
         if route_mismatch:

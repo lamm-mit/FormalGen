@@ -64,6 +64,20 @@ result = simulation.loop(
 
 This call composes the mechanism under the supervisory agent and tests the accepted model by simulation. `composition.run` and `simulation.test` run one stage each. The agents call a language model through the client you pass. The default is `gpt-6-astra` through the OpenAI Python SDK, which reads `OPENAI_API_KEY` from the environment, and `llm_model` selects another model. The test stage runs a script written by a model with your permissions, so use a container or a restricted account.
 
+### Optional DSPy model routing
+
+The original OpenAI workflow above remains the default and does not require
+DSPy or PyYAML. For provider-qualified models and per-agent model selection:
+
+```bash
+python -m pip install -e '.[dspy]'
+```
+
+Then pass `DSPyClient()` from `formalgen.llm` in place of `OpenAI()` and
+configure [configs/llm.yaml](configs/llm.yaml). The active configuration is
+frozen and recorded with the study. See [DSPy integration](docs/dspy.md)
+for compatibility requirements and the original workflow's unchanged default.
+
 Two tools outside the package are needed for a run on your own corpus.
 
 * `pdftotext` from [Poppler](https://poppler.freedesktop.org) reads the text of the PDFs. Install it with `brew install poppler` or `apt install poppler-utils`.

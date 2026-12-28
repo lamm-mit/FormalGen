@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from formalgen.llm import as_client
 from formalgen.composition import MODEL, ROOT, ask, case_path, digest, result_records, save
 from formalgen import verification  # loaded before any edit, so acceptance uses the original checks
 from formalgen.simulation import judge
@@ -29,11 +30,20 @@ def fixed_parts(code):
     return parts
 
 
-def start(papers, goal, study, llm_model):
+def start(papers, goal, study, llm_model=None, api=None):
     """Run in a new process, so repaired code and prompts take effect."""
-    code = ('import json,sys; from openai import OpenAI; from formalgen.composition import run; '
-            'papers,goal,study,model=json.loads(sys.argv[1]); run(OpenAI(),papers,goal,study,llm_model=model)')
-    process = subprocess.run([sys.executable, '-c', code, json.dumps([papers, goal, study, llm_model])],
+    client = as_client(api)
+    config = client.snapshot(llm_model)
+    if config is None:
+        # Match the upstream subprocess behavior for ordinary OpenAI SDK callers.
+        code = ('import json,sys; from openai import OpenAI; from formalgen.composition import run; '
+                'papers,goal,study,model=json.loads(sys.argv[1]); run(OpenAI(),papers,goal,study,llm_model=model)')
+        arg = client.run_label(llm_model)
+    else:
+        code = ('import json,sys; from formalgen.llm import DSPyClient; from formalgen.composition import run; '
+                'papers,goal,study,config=json.loads(sys.argv[1]); run(DSPyClient(snapshot=config),papers,goal,study)')
+        arg = config
+    process = subprocess.run([sys.executable, '-c', code, json.dumps([papers, goal, study, arg])],
                              cwd=ROOT, capture_output=True, text=True)
     return dict(returncode=process.returncode, output=(process.stdout + process.stderr)[-6000:])
 
@@ -104,9 +114,12 @@ def revisit(case, agent, report, instruction):
     return dict(done=True, agent=agent)
 
 
-def return_miss(api, case, goal, study, report, llm_model=MODEL, max_actions=40):
+def return_miss(api, case, goal, study, report, llm_model=None, max_actions=40):
     """Ask which agent of the compose loop revisits a model that missed its simulation test. Return a stop reason or None."""
-    study, folder = Path(study).resolve(), Path(load(case/'result.json')['folder'])
+    api = as_client(api)
+    study = Path(study).resolve()
+    api.bind_output(study, llm_model)
+    folder = Path(load(case/'result.json')['folder'])
     state = dict(stage='test_result', goal=goal, report=report, reference=load(case/'reference.json'),
                  mathematical_reference=load(case/'mathematical_reference.json'), candidate=load(folder/'candidate.json'))
     actions = load(study/'supervisor/actions.json') or []
@@ -115,9 +128,10 @@ def return_miss(api, case, goal, study, report, llm_model=MODEL, max_actions=40)
 
 def start_test(output):
     """Run the simulation test in a new process, so repaired code and prompts take effect."""
-    code = ('import json,sys; from openai import OpenAI; from formalgen.simulation import test; '
-            'options=json.load(open(sys.argv[1])); '
-            'test(OpenAI(), options.pop("candidate"), options.pop("output"), **options)')
+    code = ('import json,sys; from openai import OpenAI; from formalgen.llm import DSPyClient; '
+            'from formalgen.simulation import test; options=json.load(open(sys.argv[1])); '
+            'config=options.pop("llm_config", None); client=DSPyClient(snapshot=config) if config else OpenAI(); '
+            'test(client, options.pop("candidate"), options.pop("output"), **options)')
     process = subprocess.run([sys.executable, '-c', code, str(output/'input.json')], cwd=ROOT, capture_output=True, text=True)
     return dict(returncode=process.returncode, output=(process.stdout + process.stderr)[-6000:])
 
@@ -154,13 +168,15 @@ def advise(api, sources, state, study, actions, allowed, llm_model, max_actions,
             return None
 
 
-def supervise(api, papers, goal, study, llm_model=MODEL, max_actions=40):
+def supervise(api, papers, goal, study, llm_model=None, max_actions=40):
     """Return the accepted result, or the last result with the reason the supervisor stopped."""
+    api = as_client(api)
     study = Path(study).resolve()
+    api.bind_output(study, llm_model)
     papers = [str(Path(p).resolve()) for p in ([papers] if isinstance(papers, (str, Path)) else papers)]
-    case, actions = case_path(papers, goal, study, llm_model=llm_model), load(study/'supervisor/actions.json') or []
+    case, actions = case_path(papers, goal, study, llm_model=api.run_label(llm_model)), load(study/'supervisor/actions.json') or []
     while True:
-        process = start(papers, goal, str(study), llm_model)
+        process = start(papers, goal, str(study), llm_model, api=api)
         result = load(case/'result.json')
         if result and result['accepted']:
             result_records(result)
@@ -174,10 +190,13 @@ def supervise(api, papers, goal, study, llm_model=MODEL, max_actions=40):
             return (result or dict(accepted=False)) | dict(reason=reason)
 
 
-def supervise_test(api, candidate, output, llm_model=MODEL, max_actions=20, **options):
+def supervise_test(api, candidate, output, llm_model=None, max_actions=20, **options):
     """Run the simulation test under supervision. The plan, its criteria, and a completed result stay as they are."""
+    api = as_client(api)
     output = Path(output).resolve()
-    save(output/'input.json', dict(candidate=candidate, output=str(output), llm_model=llm_model, **options))
+    config = api.bind_output(output, llm_model)
+    model_options = {'llm_config': config} if config else {'llm_model': api.run_label(llm_model)}
+    save(output/'input.json', dict(candidate=candidate, output=str(output), **model_options, **options))
     actions = load(output/'supervisor/actions.json') or []
     while True:
         process = start_test(output)

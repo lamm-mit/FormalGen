@@ -153,7 +153,7 @@ def solve(deck, protocol, mesh, folder, executable, timeout_s):
                          values=values, checks=checks, dat_sha256=c.digest(data))
 
 
-def run(model, protocol, output, *, decks=None, api=None, llm_model=c.MODEL,
+def run(model, protocol, output, *, decks=None, api=None, llm_model=None,
         ccx='ccx', max_attempts=3, timeout_s=60):
     """Run supplied or LLM-generated input decks and compare outputs across meshes.
 
@@ -172,6 +172,10 @@ def run(model, protocol, output, *, decks=None, api=None, llm_model=c.MODEL,
     if executable is None:
         raise FileNotFoundError('Install CalculiX and supply ccx on PATH or as an absolute path')
     output = Path(output)
+    if api is not None:
+        from formalgen.llm import as_client
+        api = as_client(api)
+        api.bind_output(output, llm_model)
     output.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix='test_', dir=output))
     model, protocol = deepcopy(model), deepcopy(protocol)
@@ -224,7 +228,7 @@ def run(model, protocol, output, *, decks=None, api=None, llm_model=c.MODEL,
     return report
 
 
-def workflow(folder, output, *, proof, api=None, ccx='ccx', llm_model=c.MODEL):
+def workflow(folder, output, *, proof, api=None, ccx='ccx', llm_model=None):
     """Test an accepted composition and return evidence for the next design revision."""
     from formalgen import library, verification
     case = library.read_case(folder)
@@ -233,6 +237,8 @@ def workflow(folder, output, *, proof, api=None, ccx='ccx', llm_model=c.MODEL):
     baseline = replay(model, case['point'], case['test'], folder)
     jobs = {}
     if api is not None:
+        from formalgen.llm import as_client
+        api = as_client(api)
         for name, protocol in case['live']['cases'].items():
             jobs[name] = run(model, protocol, output/name, api=api, ccx=ccx,
                              llm_model=llm_model, timeout_s=case['live']['timeout_s'])

@@ -55,9 +55,12 @@ def judge(plan, expected, readouts):
 
 
 def test(api, candidate, output, *, point=None, question=None, suggestions=None, ccx='ccx',
-         llm_model=c.MODEL, max_attempts=3, timeout_s=3600):
+         llm_model=None, max_attempts=3, timeout_s=3600):
     """Plan, run, and judge one simulation test of a static composition. A missed prediction is not repaired."""
+    from formalgen.llm import as_client
+    api = as_client(api)
     output = Path(output)
+    api.bind_output(output, llm_model)
     if (output/'report.json').exists():
         # A restart continues the saved test. The plan, the predictions, and the earlier attempts stay as they are.
         plan, expected, report = (json.loads((output/name).read_text()) for name in ('plan.json', 'expected.json', 'report.json'))
@@ -123,7 +126,7 @@ def test(api, candidate, output, *, point=None, question=None, suggestions=None,
     return report
 
 
-def loop(api, papers, goal, study, *, question=None, suggestions=None, ccx='ccx', rounds=3, llm_model=c.MODEL,
+def loop(api, papers, goal, study, *, question=None, suggestions=None, ccx='ccx', rounds=3, llm_model=None,
          supervised=True, registry=None, name=None):
     """Compose, test, and return the test result to the loop.
 
@@ -131,6 +134,9 @@ def loop(api, papers, goal, study, *, question=None, suggestions=None, ccx='ccx'
     the compose loop, chosen by the supervisory agent, and source review and Lean run again on the revision.
     """
     from formalgen import library, supervisor
+    from formalgen.llm import as_client
+    api = as_client(api)
+    api.bind_output(study, llm_model)
     compose, run_test = (supervisor.supervise, supervisor.supervise_test) if supervised else (c.run, test)
     study = Path(study)
     for number in range(1, rounds + 1):
@@ -148,7 +154,7 @@ def loop(api, papers, goal, study, *, question=None, suggestions=None, ccx='ccx'
         if report['status'] != 'numerical_mismatch' or number == rounds:
             return result
         miss = {k: report[k] for k in ('question', 'simulator', 'comparisons', 'assumptions', 'scope')}
-        case = c.case_path(papers, goal, study, llm_model=llm_model)
+        case = c.case_path(papers, goal, study, llm_model=api.run_label(llm_model))
         if supervised:
             reason = supervisor.return_miss(api, case, goal, study, miss, llm_model=llm_model)
             if reason:

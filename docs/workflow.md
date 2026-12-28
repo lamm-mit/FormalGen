@@ -19,6 +19,10 @@ from formalgen.supervisor import supervise
 result = supervise(client, papers, goal, Path("results/study"))
 ```
 
+The original SDK client is still the default path. To opt into per-agent
+model routing, install `.[dspy]` and use `DSPyClient()`. Its configuration
+is documented in [DSPy integration](dspy.md).
+
 To check an existing model, supply its `candidate`, the independently derived `reference`, its `source` record, and a `representation` of `static_maps` or `continuous_chain`. This call checks the mathematical claims. Source interpretation is reviewed separately by `composition.run`.
 
 ```python

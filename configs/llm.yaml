@@ -1,0 +1,46 @@
+# Optional configuration: loaded only by DSPyClient(), not by raw SDK clients.
+# Default model for every stage without an override.
+default: gpt
+
+# null means inherit the default. Exact stage names override group settings.
+agents:
+  reference: null
+  composition: null
+  review: null
+  lean_proof: null
+  simulation: null
+  supervisor: null
+
+  # Optional exact-stage overrides:
+  # evidence_links: gpt
+  # mathematical_reference: gpt
+  # reference_review: gpt
+  # composition_review: gpt
+  # review_format: gpt
+  # simulation_plan: gpt
+  # simulation_script: gpt
+  # calculix: gpt
+
+# Reusable model profiles. Keep API keys in the provider's environment variables.
+models:
+  gpt:
+    model: "openai/gpt-6-astra"
+    transport: openai_compat
+    reasoning_effort: max
+    max_tokens: 128000
+    json_mode: true
+
+  # Add PDF-capable alternative profiles before referencing their aliases:
+  # claude:
+  #   model: "anthropic/<model-id>"
+  #   transport: dspy
+  #   max_tokens: 32000
+  #   json_mode: false
+  # local:
+  #   model: "ollama_chat/<model-id>"
+  #   transport: dspy
+  #   api_base: "http://localhost:11434"
+  #   engine: litellm
+  #   model_type: chat
+  #   max_tokens: 8192
+  #   json_mode: true
